@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>agrocampo · Cultivando con inteligencia</title>
+<style>
+/* ── VARIABLES ── */
+:root{
+  --g1:#1b4332;--g2:#2d6a4f;--g3:#40916c;--g4:#74c69d;--g5:#d8f3dc;--g6:#f0faf4;
+  --cream:#faf8f3;--cream2:#f3efe6;--cream3:#e8e2d6;
+  --t1:#1c2b1e;--t2:#3d5246;--t3:#7a9185;--t4:#b0c4b8;
+  --w:#fff;--r:18px;--r2:13px;--r3:10px;
+  --sh:0 1px 8px rgba(27,67,50,.07);--sh2:0 4px 20px rgba(27,67,50,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--cream2);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+#app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--cream);box-shadow:0 0 40px rgba(0,0,0,.10)}
+/* HEADER */
+header{background:var(--g1);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:50;box-shadow:0 3px 20px rgba(27,67,50,.35);flex-shrink:0}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--g4),var(--g3),var(--g4));opacity:.5}
+.hd-l{display:flex;align-items:center;gap:10px}
+.hd-ic{width:36px;height:36px;background:rgba(255,255,255,.13);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(255,255,255,.2);flex-shrink:0}
+.hd-nm{font-size:14px;color:#fff;font-weight:800;line-height:1.1;letter-spacing:.5px}
+.hd-tg{font-size:9px;color:rgba(255,255,255,.55);font-style:italic;letter-spacing:.4px}
+.hd-sb{font-size:10.5px;color:rgba(255,255,255,.65);margin-top:1px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd-btn{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);color:#fff;width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.hd-btn:hover{background:rgba(255,255,255,.25)}
+/* MAIN + NAV */
+main{flex:1;overflow-y:auto;padding-bottom:68px;-webkit-overflow-scrolling:touch}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--w);border-top:1.5px solid var(--cream3);display:flex;z-index:50;box-shadow:0 -4px 24px rgba(27,67,50,.10)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 5px;border:none;background:none;cursor:pointer;gap:2px;outline:none;position:relative;transition:.15s}
+.nb .ne{font-size:20px;line-height:1.3}
+.nb .nl{font-size:10px;font-weight:500;color:var(--t4)}
+.nb.on .nl{color:var(--g2);font-weight:700}
+.nb.on::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:24px;height:3px;background:var(--g2);border-radius:3px 3px 0 0}
+/* LAYOUT */
+.s{padding:15px}
+.card{background:var(--w);border-radius:var(--r);border:1px solid var(--cream3);padding:15px;margin-bottom:12px;box-shadow:var(--sh)}
+.card-g{background:linear-gradient(145deg,#f6fdf8,#ecf8f0);border:1.5px solid var(--g5)}
+.card-n{background:linear-gradient(145deg,#f6fdf8,#eef8f2);border:1.5px solid #a8d8bb}
+/* PROGRESS */
+.pb{height:9px;background:var(--cream3);border-radius:99px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--g4),var(--g2));border-radius:99px;transition:width .9s cubic-bezier(.4,0,.2,1)}
+/* BADGES */
+.bdg{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;display:inline-block}
+/* BUTTONS */
+.btn{display:block;width:100%;padding:12px;border-radius:var(--r2);font-size:14px;font-weight:700;cursor:pointer;border:none;text-align:center;transition:.18s}
+.btn-p{background:var(--g1);color:#fff;box-shadow:0 3px 14px rgba(27,67,50,.28)}
+.btn-p:hover{background:var(--g2);transform:translateY(-1px)}
+.btn-o{background:transparent;color:var(--g2);border:1.5px solid var(--g3)}
+.btn-sm{padding:7px 14px;width:auto;font-size:13px;border-radius:var(--r3)}
+/* FORM */
+.fg{margin-bottom:12px}
+.fg label{font-size:12px;color:var(--t2);display:block;margin-bottom:4px;font-weight:600}
+.fg input,.fg select{width:100%;padding:10px 12px;border:1.5px solid var(--cream3);border-radius:var(--r3);font-size:14px;color:var(--t1);background:var(--w);outline:none;transition:.2s}
+.fg input:focus,.fg select:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(64,145,108,.12)}
+/* CALENDAR */
+.cal-box{background:var(--w);border-radius:var(--r);border:1px solid var(--cream3);overflow:hidden;margin-bottom:12px;box-shadow:var(--sh)}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:var(--g1)}
+.cal-nav{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:17px;color:#fff;font-weight:700}
+.cal-m{font-size:15px;font-weight:700;color:#fff}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.chd{text-align:center;font-size:10px;font-weight:700;color:var(--t4);padding:5px 0}
+.cd{display:flex;flex-direction:column;align-items:center;padding:3px 1px;border-radius:9px;border:none;background:none;cursor:pointer;min-height:44px;width:100%;transition:.15s}
+.cd:hover{background:var(--g6)}
+.cd.sel{background:var(--g1)!important}
+.cd.tod{background:var(--g5);border:1.5px solid var(--g4)}
+.dn{font-size:12px;font-weight:500;color:var(--t1);line-height:1.5}
+.cd.sel .dn{color:#fff;font-weight:700}
+.cd.tod .dn{color:var(--g1);font-weight:700}
+.dots{display:flex;gap:2px;margin-top:2px;min-height:7px;align-items:center;justify-content:center}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+/* CHECKLIST */
+.chk{width:27px;height:27px;border-radius:50%;border:2px solid var(--cream3);background:var(--w);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s;font-size:13px;font-weight:700}
+.chk.done{background:var(--g3);border-color:var(--g3);color:#fff}
+.chk:hover{border-color:var(--g3)}
+/* WEATHER */
+.w-card{background:linear-gradient(145deg,var(--g1),var(--g2) 55%,var(--g3));color:#fff;border-radius:var(--r);padding:20px;margin-bottom:12px;box-shadow:0 6px 28px rgba(27,67,50,.35);position:relative;overflow:hidden}
+.w-card::before{content:'';position:absolute;right:-20px;bottom:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.06)}
+.w-tmp{font-size:58px;font-weight:800;line-height:1;letter-spacing:-3px}
+.wg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px;border-top:1px solid rgba(255,255,255,.17);padding-top:13px;text-align:center}
+.wgl{font-size:10px;opacity:.7;margin-bottom:3px}
+.wgv{font-size:14px;font-weight:700}
+.fc{display:flex;align-items:center;gap:8px;background:var(--w);border-radius:var(--r2);border:1px solid var(--cream3);padding:10px 13px;margin-bottom:8px;box-shadow:var(--sh)}
+/* ALERTS */
+.adv{border-radius:var(--r2);padding:11px 14px;margin-bottom:9px;font-size:13px;line-height:1.55;display:flex;gap:10px;align-items:flex-start}
+.adv-ok{background:#f0fdf6;border:1px solid #86efac;color:var(--g1)}
+.adv-warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
+.adv-info{background:#eff6ff;border:1px solid #93c5fd;color:#1e40af}
+.adv-err{background:#fff1f2;border:1px solid #fca5a5;color:#991b1b}
+.adv-ic{font-size:18px;flex-shrink:0;line-height:1.2}
+/* ACT ITEM */
+.ai{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--cream2)}
+.ai:last-child{border-bottom:none;padding-bottom:0}
+.ai-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.ai-t{font-size:13px;font-weight:700;color:var(--t1);line-height:1.4}
+.ai-t.done{text-decoration:line-through;color:var(--t4);font-weight:400}
+.ai-d{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.55}
+.ai-dt{font-size:11px;color:var(--t4);margin-top:3px}
+/* TOOLS */
+.tb{background:var(--w);border-radius:var(--r);border:1px solid var(--cream3);padding:15px;margin-bottom:12px;box-shadow:var(--sh)}
+.tb-hd{display:flex;align-items:center;gap:10px;margin-bottom:13px;padding-bottom:12px;border-bottom:1px solid var(--cream2)}
+.tb-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.tb-t{font-size:14px;font-weight:700;color:var(--t1)}
+.tb-s{font-size:11px;color:var(--t3);margin-top:1px}
+.rb{background:var(--g6);border-radius:11px;padding:11px 13px;border:1px solid var(--g5)}
+.rv{font-size:18px;font-weight:800;color:var(--g1)}
+.rl{font-size:11px;color:var(--g3);margin-top:2px;font-weight:600}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sc{background:var(--w);border-radius:var(--r2);border:1px solid var(--cream3);padding:12px 8px;text-align:center;box-shadow:var(--sh)}
+.sv{font-size:21px;font-weight:800;color:var(--g1)}
+.sl{font-size:10px;color:var(--t3);margin-top:3px;font-weight:600}
+/* QUICK */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.qb{display:flex;align-items:center;gap:9px;padding:12px;border-radius:var(--r2);border:1.5px solid;cursor:pointer;font-size:13px;font-weight:600;background:var(--w);transition:.18s;width:100%}
+.qb:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+/* CHIP */
+.chip{padding:5px 13px;border-radius:99px;font-size:12px;font-weight:600;border:1.5px solid;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.15s}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:8px}
+.tbl th{background:var(--g1);color:#fff;padding:7px 8px;text-align:center;font-weight:600;font-size:10px}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--cream3);text-align:center;color:var(--t2)}
+.tbl td:first-child{text-align:left;color:var(--t1);font-weight:500;font-size:10px}
+.tbl tr:last-child td{border-bottom:none;font-weight:700;background:var(--g6);color:var(--g1)}
+.tbl tr:nth-child(even) td{background:#fafdf9}
+/* TOOL TABS */
+.tt-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tt-btn{padding:6px 13px;border-radius:99px;font-size:12px;font-weight:600;border:1.5px solid var(--cream3);background:var(--w);cursor:pointer;white-space:nowrap;color:var(--t3);transition:.15s}
+.tt-btn.on{background:var(--g1);color:#fff;border-color:var(--g1)}
+/* MISC */
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--t3)}
+.spin{animation:sp .9s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tdot{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t3)}
+.empty{text-align:center;padding:32px 20px;color:var(--t4)}
+input[type=number]::-webkit-inner-spin-button{opacity:1}
+::-webkit-scrollbar{width:0}
+.def-row{display:flex;gap:10px;padding:9px 11px;background:var(--cream2);border-radius:10px;margin-bottom:7px;border:1px solid var(--cream3)}
+.def-sym{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.pill-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 0 6px}
+.pill{padding:4px 11px;border-radius:99px;font-size:11px;font-weight:600;border:1.5px solid;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.ctl-item{display:flex;gap:7px;padding:6px 10px;border-radius:8px;margin-bottom:5px;border:1px solid}
+.ctl-bullet{font-weight:700;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hd-l">
+      <div class="hd-ic">🌱</div>
+      <div>
+        <div class="hd-nm">agrocampo</div>
+        <div class="hd-tg">Cultivando con inteligencia</div>
+        <div class="hd-sb" id="hd-clima">⏳ Cargando clima de Manchay...</div>
+      </div>
+    </div>
+    <button class="hd-btn" id="btn-refresh" title="Actualizar clima">↻</button>
+  </header>
+  <main id="main-content"></main>
+  <nav id="nav-bar"></nav>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   ESTADO GLOBAL
+══════════════════════════════════════════════ */
+const STATE = {
+  tab: 'inicio',
+  toolTab: 'fertilizacion',
+  plagaSel: 0,
+  enfSel: 0,
+  calMonth: new Date(2024, 3, 1),
+  selDay: null,
+  weather: { loading: true, error: null, temp: null },
+  fields: [{
+    id: 1, name: 'Parcela Principal',
+    plantDate: '2024-04-02', beds: 4, plantsPerBed: 30,
+    activities: []
+  }],
+  activeField: 0,
+  ha: '',
+  costRows: [
+    {id:1,label:'Plantines (bandejas)',val:''},
+    {id:2,label:'Fertilizantes',val:''},
+    {id:3,label:'Mano de obra',val:''},
+    {id:4,label:'Sistema de riego',val:''},
+    {id:5,label:'Fungicidas y plaguicidas',val:''},
+    {id:6,label:'Mulch y materiales',val:''},
+  ],
+  showForm: false,
+  nf: { name:'', plantDate:'', beds:'3', plantsPerBed:'30' }
+};
+
+/* ══════════════════════════════════════════════
+   DATOS AGRÍCOLAS
+══════════════════════════════════════════════ */
+const MANCHAY = { lat:-12.14, lon:-76.87, name:'Manchay, Lima', alt:710 };
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const WL = ['D','L','M','M','J','V','S'];
+
+const AT = {
+  siembra:      {label:'Siembra/Trasplante', color:'#40916c', bg:'#d8f3dc', text:'#1b4332'},
+  riego:        {label:'Riego',              color:'#1d4ed8', bg:'#dbeafe', text:'#1e3a8a'},
+  fertilizacion:{label:'Fertilización',      color:'#d97706', bg:'#fef3c7', text:'#78350f'},
+  plagas:       {label:'Control de plagas',  color:'#dc2626', bg:'#fee2e2', text:'#7f1d1d'},
+  cosecha:      {label:'Cosecha',            color:'#7c3aed', bg:'#ede9fe', text:'#3b0764'},
+  mantenimiento:{label:'Mantenimiento',      color:'#475569', bg:'#f1f5f9', text:'#1e293b'},
+};
+
+const WI={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️'};
+const WD={0:'Cielo despejado',1:'Mayormente despejado',2:'Parcialmente nublado',3:'Nublado',45:'Neblina',48:'Neblina densa',51:'Llovizna leve',53:'Llovizna moderada',55:'Llovizna intensa',61:'Lluvia leve',63:'Lluvia moderada',65:'Lluvia intensa',80:'Chubascos leves',81:'Chubascos moderados',82:'Chubascos intensos',95:'Tormenta'};
+const wi=c=>WI[c]||'🌤️';
+const wd=c=>WD[c]||'Parcialmente nublado';
+
+const FERTIL_APPS=[
+  {n:1,dia:0,  etapa:'Preparación del terreno (abonamiento de fondo)',N:50, P:54, K:60,  Mg:'–',obs:'Aplicar e incorporar al suelo antes del trasplante.'},
+  {n:2,dia:30, etapa:'Trasplante – prendimiento',                      N:30, P:24, K:'–', Mg:12, obs:'Aplicar al trasplante o a los pocos días de establecido.'},
+  {n:3,dia:61, etapa:'Desarrollo radicular y vegetativo',              N:30, P:24, K:20,  Mg:12, obs:'Favorece enraizamiento y crecimiento vegetativo.'},
+  {n:4,dia:91, etapa:'Desarrollo vegetativo',                          N:30, P:24, K:20,  Mg:10, obs:'Promueve crecimiento de hojas y formación de coronas.'},
+  {n:5,dia:122,etapa:'Inicio de floración',                            N:30, P:24, K:32,  Mg:10, obs:'Estimula la inducción floral y formación de yemas.'},
+  {n:6,dia:153,etapa:'Floración – inicio de fructificación',           N:30, P:'–',K:44,  Mg:10, obs:'Favorece cuajado y desarrollo inicial del fruto.'},
+  {n:7,dia:183,etapa:'Floración – fructificación',                     N:30, P:'–',K:44,  Mg:10, obs:'Aumenta tamaño y calidad del fruto.'},
+  {n:8,dia:214,etapa:'Floración – fructificación',                     N:30, P:'–',K:44,  Mg:10, obs:'Mantener producción y calidad de frutos.'},
+  {n:9,dia:244,etapa:'Fructificación',                                 N:'–',P:'–',K:36,  Mg:'–',obs:'Sostiene el llenado y maduración de los frutos.'},
+];
+const FERTIL_TOTAL={N:260,P:150,K:300,Mg:66};
+
+const FERTIL_STAGE=[
+  {etapa:'Establecimiento y enraizamiento',dias:'0–30 días',  N:36, P:40, K:37.5,agua:'2–3 mm/día'},
+  {etapa:'Crecimiento vegetativo',          dias:'31–60 días', N:63, P:30, K:62.5,agua:'3–4 mm/día'},
+  {etapa:'Floración',                       dias:'61–90 días', N:45, P:20, K:75,  agua:'4–5 mm/día'},
+  {etapa:'Fructificación y cosecha',        dias:'91–180 días',N:36, P:10, K:75,  agua:'5–6 mm/día'},
+  {etapa:'Final de campaña',                dias:'>180 días',  N:'–',P:'–',K:'–', agua:'3–4 mm/día'},
+];
+
+const FERTIRRIEGO=[
+  {etapa:'Establecimiento',     N:20,P:40,K:15},
+  {etapa:'Desarrollo vegetativo',N:35,P:30,K:25},
+  {etapa:'Floración',           N:25,P:20,K:30},
+  {etapa:'Fructificación',      N:20,P:10,K:30},
+];
+
+const PLAGAS=[
+  {nombre:'Arañita roja',cientifico:'Tetranychus urticae Koch',emoji:'🕷️',
+   quimico:['Spirodiclofen / Spiromesifen','Abamectina','Hexitiazox','Fenpiroximato / Cyflumetofen'],
+   organico:['Azufre elemental / micronizado','Jabón potásico','Extracto de Neem (Azadiractina)']},
+  {nombre:'Ácaro',cientifico:'Phytonemus pallidus',emoji:'🦠',
+   quimico:['Abamectina','Spirodiclofen / Spiromesifen','Fenpiroximato / Cyflumetofen','Hexitiazox'],
+   organico:['Azufre elemental / micronizado','Jabón potásico','Extracto de Neem']},
+  {nombre:'Sacho / gusano blanco',cientifico:'Anomala sp. y Bothynus sp.',emoji:'🐛',
+   quimico:['Imidacloprid o Tiametoxam','Bifentrina','Clorpirifos','Fipronil'],
+   cultural:['Aradura profunda','Materia orgánica descompuesta']},
+  {nombre:'Trips',cientifico:'Frankliniella occidentalis, Thrips tabaci',emoji:'🦗',
+   quimico:['Spinetoram / Spinosad','Abamectina','Acetamiprid / Tiametoxam','Cyantraniliprole'],
+   organico:['Extracto de Neem','Extracto de Ajo y Ají','Jabón Potásico']},
+  {nombre:'Chinches',cientifico:'Nysius sp.',emoji:'🪲',
+   quimico:['Bifentrina / Deltametrin','Sulfoxaflor','Acetamiprid / Imidacloprid','Flonicamid'],
+   organico:['Extracto de Neem','Jabón Potásico','Pirítrinas Naturales']},
+];
+
+const ENFERMEDADES=[
+  {nombre:'Pudrición gris',cientifico:'Botrytis cinerea',emoji:'🍄',riesgo:'alto',
+   quimico:['Fenhexamid','Boscalid + Pyraclostrobin','Fludioxonil + Cyprodinil','Pyrimethanil','Captan','Iprodione'],
+   organico:['Bacillus subtilis / B. amyloliquefaciens','Extracto de Árbol de Té','Trichoderma harzianum','Carbonato de hidrógeno de potasio']},
+  {nombre:'Oidio',cientifico:'Sphaerotheca macularis',emoji:'⬜',riesgo:'medio',
+   quimico:['Trifloxystrobin / Azoxystrobin / Pyraclostrobin','Difenoconazol / Myclobutanil / Tetraconazol','Cyflufenamid / Quinoxyfen'],
+   organico:['Azufre Elemental / Micronizado']},
+  {nombre:'Pudrición de corona',cientifico:'Phytophthora cactorum',emoji:'🌿',riesgo:'alto',
+   quimico:['Metalaxil + Mancozeb','Fosetil-Al','Propamocarb'],
+   organico:['Trichoderma harzianum','Buena preparación del suelo y drenaje']},
+  {nombre:'Mancha foliar',cientifico:'Micosphaerella fragariae',emoji:'🍃',riesgo:'bajo',
+   quimico:['Captan','Thiram','Mancozeb'],
+   organico:['Buena ventilación entre plantas','Eliminar hojas afectadas']},
+  {nombre:'Pudrición roja',cientifico:'Phytophthora fragariae',emoji:'🔴',riesgo:'alto',
+   quimico:['Metalaxil + Mancozeb','Fosetil-Al'],
+   organico:['Suelo bien drenado','Material vegetal certificado libre de patógenos']},
+  {nombre:'Marchitez',cientifico:'Verticillium albo-atrum',emoji:'🥀',riesgo:'alto',
+   quimico:['Fumigación de suelo preventiva (Dazomet)'],
+   organico:['Rotación de cultivos','Solarización del suelo','Trichoderma spp.']},
+  {nombre:'Complejo de suelo',cientifico:'Fusarium sp; Rhizoctonia sp; Cylindrocarpon sp.',emoji:'🌱',riesgo:'medio',
+   quimico:['Carbendazim','Tebuconazol'],
+   organico:['Trichoderma harzianum','Materia orgánica','Solarización']},
+  {nombre:'Virosis',cientifico:'Virus transmitidos por pulgones',emoji:'🦠',riesgo:'medio',
+   quimico:['Control de vectores (pulgones) con Imidacloprid'],
+   organico:['Usar material certificado libre de virus','Jabón potásico para pulgones']},
+];
+
+const DEFICIENCIAS=[
+  {elem:'N', nombre:'Nitrógeno',  color:'#fef9c3',tc:'#854d0e',sintoma:'Hojas viejas amarillas. Clorosis generalizada en hojas maduras.'},
+  {elem:'P', nombre:'Fósforo',   color:'#fce7f3',tc:'#9d174d',sintoma:'Plantas pequeñas y poco vigor. Hojas con tonos rojizos o purpúreos.'},
+  {elem:'K', nombre:'Potasio',   color:'#fff7ed',tc:'#7c2d12',sintoma:'Bordes secos o quemados en hojas maduras. Frutos de baja calidad.'},
+  {elem:'S', nombre:'Azufre',    color:'#f0fdf4',tc:'#14532d',sintoma:'Retraso de crecimiento. Clorosis uniforme de todas las hojas.'},
+  {elem:'Fe',nombre:'Hierro',    color:'#fef3c7',tc:'#78350f',sintoma:'Hojas jóvenes con amarillamiento intervena (nervios verdes, limbos amarillos).'},
+  {elem:'Zn',nombre:'Zinc',      color:'#dbeafe',tc:'#1e3a8a',sintoma:'Clorosis intervenal en hojas jóvenes con coloración verde pálido.'},
+  {elem:'Ca',nombre:'Calcio',    color:'#fdf4ff',tc:'#701a75',sintoma:'Puntas de hojas jóvenes quemadas. Hojas deformadas. Pudrición apical del fruto.'},
+  {elem:'Mg',nombre:'Magnesio',  color:'#ecfdf5',tc:'#064e3b',sintoma:'Clorosis entre nervios del limbo. Tejidos cloróticos necrosan con rapidez.'},
+];
+
+const COSTOS_RIEGO=[
+  {labor:'Nivelación y preparación de surcos',grav:'1,000–2,000',goteo:'500–1,000'},
+  {labor:'Canales y distribución de agua',    grav:'500–1,500',  goteo:'—'},
+  {labor:'Cintas de goteo',                   grav:'—',          goteo:'1,200–2,000'},
+  {labor:'Tuberías principales y secundarias',grav:'—',          goteo:'1,000–1,500'},
+  {labor:'Filtros',                           grav:'—',          goteo:'500–800'},
+  {labor:'Equipo fertirriego (Venturi)',       grav:'—',          goteo:'800–1,000'},
+  {labor:'Válvulas y accesorios',             grav:'—',          goteo:'400–800'},
+  {labor:'Mano de obra de instalación',       grav:'500–1,000',  goteo:'1,000–1,500'},
+  {labor:'Operación y mantenimiento',         grav:'2,000–3,500',goteo:'800–1,500'},
+  {labor:'TOTAL primer año (S/ha)',           grav:'4,000–8,000',goteo:'6,000–10,000'},
+];
+
+const COSTOS_NUTRI=[
+  {ins:'Compost o estiércol curtido',  cant:'5–10 t',          costo:'500–1,500'},
+  {ins:'Fosfato (fertilización fondo)',cant:'80–100 kg P₂O₅',  costo:'300–600'},
+  {ins:'Urea o nitrato de amonio',     cant:'150–200 kg N',     costo:'600–1,000'},
+  {ins:'Sulfato o nitrato de potasio', cant:'180–250 kg K₂O',  costo:'800–1,500'},
+  {ins:'Nitrato de calcio',            cant:'100–150 kg',       costo:'400–800'},
+  {ins:'Sulfato de magnesio',          cant:'30–50 kg',         costo:'150–300'},
+  {ins:'Micronutrientes (B, Zn, Fe)',  cant:'Según análisis',   costo:'150–400'},
+  {ins:'Mano de obra de aplicación',   cant:'—',                costo:'300–600'},
+];
+
+const SCHED=[
+  {d:0,  t:'siembra',      h:'Trasplante de plantines',desc:'Instalar plantines de fresa (corona) a 30 cm entre plantas y 40 cm entre hileras. La corona queda al nivel del suelo. Variedad recomendada: Camarosa o Festival. Regar abundantemente tras el trasplante.'},
+  {d:3,  t:'riego',        h:'Riego de establecimiento',desc:'Riego moderado (2–3 mm/día) para asentar raíces. Verificar humedad a 10 cm. Usar goteo para reducir enfermedades foliares dada la alta humedad de Manchay.'},
+  {d:14, t:'fertilizacion',h:'1ª Fertilización — Abono de fondo',desc:'N:50, P₂O₅:54, K₂O:60 kg/ha. Aplicar e incorporar al suelo antes del trasplante. Fase: Preparación del terreno.'},
+  {d:21, t:'plagas',       h:'Inspección — Araña roja y ácaros',desc:'Revisar envés de hojas por Tetranychus urticae y Phytonemus pallidus. Síntomas: puntitos amarillos, bronceado. Aplicar abamectina si hay infestación.'},
+  {d:28, t:'mantenimiento',h:'Desestolonado y limpieza',desc:'Eliminar todos los estolones (runners) para concentrar energía en producción. Solo conservar en plantas madre. Aumenta rendimiento 30–40%.'},
+  {d:30, t:'fertilizacion',h:'2ª Fertilización — Trasplante/prendimiento',desc:'N:30, P₂O₅:24, MgO:12 kg/ha. Aplicar al trasplante o a los pocos días. Fertirriego: 20% N, 40% P, 15% K.'},
+  {d:61, t:'fertilizacion',h:'3ª Fertilización — Desarrollo radicular',desc:'N:30, P₂O₅:24, K₂O:20, MgO:12 kg/ha. Favorece enraizamiento y crecimiento vegetativo. Fertirriego: 35% N, 30% P, 25% K.'},
+  {d:61, t:'riego',        h:'Riego en floración',desc:'Incrementar a 4–5 mm/día en floración (días 61–90). Regar en las mañanas para que el follaje seque durante el día. Evitar mojar flores directamente.'},
+  {d:91, t:'fertilizacion',h:'4ª Fertilización — Desarrollo vegetativo',desc:'N:30, P₂O₅:24, K₂O:20, MgO:10 kg/ha. Promueve crecimiento de hojas y formación de coronas. Aplicar fertilizantes fraccionados después del riego.'},
+  {d:100,t:'plagas',       h:'Control de Botrytis cinerea',desc:'Principal amenaza en Manchay por neblina costera. Aplicar Fenhexamid o Boscalid+Pyraclostrobin. Mejorar aireación entre plantas. Control de trips con Spinetoram/Spinosad.'},
+  {d:122,t:'fertilizacion',h:'5ª Fertilización — Inicio de floración',desc:'N:30, P₂O₅:24, K₂O:32, MgO:10 kg/ha. Estimula la inducción floral y formación de yemas. Incrementar K para mayor calidad del fruto.'},
+  {d:122,t:'riego',        h:'Riego en fructificación',desc:'Incrementar a 5–6 mm/día en fructificación (días 91–180). Mantener humedad constante para calibre óptimo del fruto.'},
+  {d:153,t:'fertilizacion',h:'6ª Fertilización — Floración/fructificación',desc:'N:30, K₂O:44, MgO:10 kg/ha (sin fósforo). Favorece cuajado y desarrollo inicial del fruto. Fertirriego: 25% N, 20% P, 30% K.'},
+  {d:160,t:'cosecha',      h:'🍓 Primera Cosecha',desc:'Cosechar frutos con 75–100% de color rojo. Cortar con tijera dejando 1 cm de pedúnculo. Recolectar en horas frescas (6–9 am). No cosechar con rocío. Rendimiento: 200–350 g/planta.'},
+  {d:170,t:'cosecha',      h:'Segunda Cosecha',desc:'Cosechas continuas cada 7–10 días. Retirar frutos enfermos de inmediato. Refrigerar a 4°C para vida útil de 5–7 días. Registrar kg por cama.'},
+  {d:183,t:'fertilizacion',h:'7ª Fertilización — Floración/fructificación',desc:'N:30, K₂O:44, MgO:10 kg/ha. Aumenta tamaño y calidad del fruto. Mantener programa de potasio alto.'},
+  {d:190,t:'cosecha',      h:'Tercera Cosecha + Evaluación',desc:'Evaluar rendimiento por cama. Identificar plantas madre para estolones de renovación. Comparar con estimación inicial.'},
+  {d:214,t:'fertilizacion',h:'8ª Fertilización — Floración/fructificación',desc:'N:30, K₂O:44, MgO:10 kg/ha. Mantener producción y calidad de frutos en etapa avanzada.'},
+  {d:220,t:'cosecha',      h:'Cuarta Cosecha',desc:'Cosecha continua. Evaluar estado general de las plantas. La fresa en Manchay puede producir hasta 18 meses con buen manejo agronómico.'},
+  {d:244,t:'fertilizacion',h:'9ª Fertilización — Fructificación final',desc:'K₂O:36 kg/ha (sin N ni P). Sostiene el llenado y maduración de los frutos en etapa final de campaña.'},
+  {d:244,t:'riego',        h:'Riego final de campaña',desc:'Reducir a 3–4 mm/día (>180 días). Riego de mantenimiento para sostener producción y maduración de frutos hasta el final de campaña.'},
+  {d:270,t:'mantenimiento',h:'Mantenimiento / Soca',desc:'Podar y cuidar la planta para extender el período de vida útil hacia un segundo año. Defoliación selectiva y renovación del mulch. Limpiar el lote de restos vegetales.'},
+];
+
+function genActs(pd){
+  const base=new Date(pd+'T12:00:00');
+  return SCHED.map((item,i)=>{
+    const d=new Date(base);d.setDate(base.getDate()+item.d);
+    return{id:i,date:d.toISOString().split('T')[0],type:item.t,title:item.h,desc:item.desc,completed:false};
+  });
+}
+STATE.fields[0].activities=genActs(STATE.fields[0].plantDate);
+
+/* ══════════════════════════════════════════════
+   CLIMA
+══════════════════════════════════════════════ */
+async function loadWeather(){
+  document.getElementById('btn-refresh').innerHTML='<span class="spin">⏳</span>';
+  document.getElementById('hd-clima').textContent='⏳ Cargando clima de Manchay...';
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${MANCHAY.lat}&longitude=${MANCHAY.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,uv_index&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,uv_index_max,weather_code&timezone=America%2FLima&forecast_days=5`;
+    const res=await fetch(url);if(!res.ok)throw new Error();
+    const d=await res.json();const c=d.current;
+    STATE.weather={
+      loading:false,error:null,
+      temp:Math.round(c.temperature_2m),feelsLike:Math.round(c.apparent_temperature),
+      humidity:Math.round(c.relative_humidity_2m),wind:Math.round(c.wind_speed_10m),
+      precipitation:c.precipitation||0,weatherCode:c.weather_code,
+      uv:c.uv_index!=null?Math.round(c.uv_index):null,
+      forecast:d.daily.time.map((day,i)=>({
+        date:day,max:Math.round(d.daily.temperature_2m_max[i]),
+        min:Math.round(d.daily.temperature_2m_min[i]),
+        precip:parseFloat(d.daily.precipitation_sum[i]||0).toFixed(1),
+        code:d.daily.weather_code[i],uv:Math.round(d.daily.uv_index_max[i]||0)
+      })),
+      updatedAt:new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})
+    };
+    document.getElementById('hd-clima').textContent=`${STATE.weather.temp}°C · ${wi(STATE.weather.weatherCode)} ${wd(STATE.weather.weatherCode)}`;
+  }catch(e){
+    STATE.weather={loading:false,error:'Sin conexión. Verifica tu red.',temp:null};
+    document.getElementById('hd-clima').textContent='⚠️ Sin conexión a internet';
+  }
+  document.getElementById('btn-refresh').innerHTML='↻';
+  if(STATE.tab==='clima'||STATE.tab==='inicio')render();
+}
+
+function getAdvices(){
+  const w=STATE.weather;
+  if(!w||w.loading||w.error||w.temp===null)return[];
+  const r=[];
+  if(w.temp>=15&&w.temp<=22)r.push({t:'ok',i:'✅',m:`Temperatura ideal (${w.temp}°C). Rango óptimo 15–22°C para fresa en Manchay.`});
+  else if(w.temp>25)r.push({t:'warn',i:'🌡️',m:`Temperatura elevada (${w.temp}°C). Incrementa el riego y usa malla sombra al 30%.`});
+  else if(w.temp<10)r.push({t:'err',i:'❄️',m:`Temperatura crítica (${w.temp}°C). Cubre plantas con agrofilm esta noche.`});
+  if(w.humidity>80)r.push({t:'warn',i:'💧',m:`Humedad alta (${w.humidity}%). Riesgo de Botrytis. Mejora ventilación y evita mojar el follaje.`});
+  else if(w.humidity<40)r.push({t:'info',i:'🏜️',m:`Baja humedad (${w.humidity}%). Aumenta frecuencia de riego y aplica mulch.`});
+  if([61,63,65,80,81,82].includes(w.weatherCode)||w.precipitation>0.5)r.push({t:'info',i:'🌧️',m:'Lluvia detectada. Suspende el riego hoy y verifica el drenaje de las camas.'});
+  else if([0,1].includes(w.weatherCode))r.push({t:'info',i:'☀️',m:'Día despejado. Ideal para tratamientos foliares. Evita aplicar entre 11am–3pm.'});
+  else if([2,3,45,48].includes(w.weatherCode))r.push({t:'warn',i:'🌫️',m:'Neblina en Manchay. Monitorea Botrytis en flores y frutos. Evita riego foliar.'});
+  if(w.wind>20)r.push({t:'warn',i:'💨',m:`Viento fuerte (${w.wind} km/h). Pospón fumigaciones para evitar deriva.`});
+  return r;
+}
+
+/* ══════════════════════════════════════════════
+   HELPERS HTML
+══════════════════════════════════════════════ */
+const h=(tag,cls,content,attr='')=>`<${tag}${cls?` class="${cls}"`:''}${attr}>${content}</${tag}>`;
+const fdate=(pd)=>new Date(pd+'T12:00:00').toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'});
+const fshort=(pd)=>new Date(pd+'T12:00:00').toLocaleDateString('es-PE',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+const progress=(f)=>{if(!f||!f.activities.length)return 0;return Math.round(f.activities.filter(a=>a.completed).length/f.activities.length*100);}
+
+/* ══════════════════════════════════════════════
+   FARM SVG
+══════════════════════════════════════════════ */
+function farmSVG(){
+  return `<svg viewBox="0 0 430 108" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin-top:-1px">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8f3dc"/><stop offset="100%" stop-color="#f0faf4"/></linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#40916c"/><stop offset="100%" stop-color="#2d6a4f"/></linearGradient>
+  </defs>
+  <rect width="430" height="108" fill="url(#sky)"/>
+  <circle cx="370" cy="25" r="17" fill="#fde68a" opacity=".9"/><circle cx="370" cy="25" r="12" fill="#fcd34d"/>
+  <g opacity=".48"><ellipse cx="80" cy="19" rx="27" ry="10" fill="#fff"/><ellipse cx="97" cy="15" rx="19" ry="11" fill="#fff"/><ellipse cx="63" cy="17" rx="15" ry="8" fill="#fff"/></g>
+  <g opacity=".35"><ellipse cx="210" cy="15" rx="21" ry="8" fill="#fff"/><ellipse cx="225" cy="11" rx="15" ry="9" fill="#fff"/></g>
+  <ellipse cx="50" cy="87" rx="88" ry="29" fill="#52b788" opacity=".43"/>
+  <ellipse cx="390" cy="90" rx="78" ry="27" fill="#52b788" opacity=".38"/>
+  <rect x="0" y="80" width="430" height="28" fill="url(#gr)"/>
+  ${[30,80,130,180,230,280,330,380].map(x=>`<rect x="${x}" y="80" width="27" height="28" fill="rgba(0,0,0,.06)"/>`).join('')}
+  ${[15,55,95,135,175,215,255,295,335,375,415].map((x,i)=>`
+    <ellipse cx="${x+10}" cy="83" rx="12" ry="5" fill="#2d6a4f"/>
+    <circle cx="${x+6}" cy="81" r="4" fill="#40916c"/>
+    <circle cx="${x+14}" cy="80" r="5" fill="#40916c"/>
+    <circle cx="${x+10}" cy="78" r="4" fill="#40916c"/>
+    ${i%3===0?`<ellipse cx="${x+10}" cy="76" rx="3" ry="3.5" fill="#e63946" opacity=".85"/>`:''}
+  `).join('')}
+  <g transform="translate(170,46)">
+    <rect x="0" y="17" width="36" height="22" fill="#fff" opacity=".9"/>
+    <polygon points="18,0 -4,19 40,19" fill="#b5838d" opacity=".85"/>
+    <rect x="14" y="26" width="8" height="13" fill="#95d5b2"/>
+    <rect x="4" y="22" width="8" height="8" fill="#dbeafe" opacity=".8"/>
+    <rect x="24" y="22" width="8" height="8" fill="#dbeafe" opacity=".8"/>
+  </g>
+  <g transform="translate(128,46)"><rect x="5" y="22" width="5" height="16" fill="#8b5e3c"/><ellipse cx="7" cy="17" rx="12" ry="13" fill="#2d6a4f" opacity=".85"/><ellipse cx="3" cy="13" rx="9" ry="9" fill="#40916c" opacity=".7"/></g>
+  <g transform="translate(233,50)"><rect x="5" y="17" width="4" height="13" fill="#8b5e3c"/><ellipse cx="7" cy="13" rx="10" ry="11" fill="#2d6a4f" opacity=".85"/></g>
+</svg>`;
+}
+
+/* ══════════════════════════════════════════════
+   RENDER TABS
+══════════════════════════════════════════════ */
+function renderNav(){
+  const tabs=[{id:'inicio',e:'🏡',l:'Inicio'},{id:'calendario',e:'📅',l:'Calendario'},{id:'campo',e:'🌱',l:'Mi Campo'},{id:'clima',e:'🌤️',l:'Clima'},{id:'tools',e:'🔧',l:'Más'}];
+  document.getElementById('nav-bar').innerHTML=tabs.map(t=>
+    `<button class="nb${STATE.tab===t.id?' on':''}" onclick="goTab('${t.id}')">
+      <span class="ne">${t.e}</span><span class="nl">${t.l}</span>
+    </button>`
+  ).join('');
+}
+
+function renderHome(){
+  const f=STATE.fields[STATE.activeField]||STATE.fields[0];
+  const totalP=(f.beds||0)*(f.plantsPerBed||0);
+  const estKg=(totalP*0.28).toFixed(1);
+  const prog=progress(f);
+  const done=f.activities.filter(a=>a.completed).length;
+  const next=f.activities.find(a=>!a.completed);
+  const advices=getAdvices();
+  const today=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
+
+  const wBadge=STATE.weather.temp!=null?`<div style="background:var(--g1);border-radius:14px;padding:8px 13px;text-align:center;box-shadow:var(--sh2);flex-shrink:0">
+    <div style="font-size:22px;font-weight:800;color:#fff;line-height:1">${STATE.weather.temp}°C</div>
+    <div style="font-size:16px;margin-top:2px">${wi(STATE.weather.weatherCode)}</div>
+    <div style="font-size:9px;color:rgba(255,255,255,.65);margin-top:2px">Manchay</div>
+  </div>`:'';
+
+  const fieldChips=STATE.fields.length>1?`<div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:7px;margin-bottom:10px;scrollbar-width:none">
+    ${STATE.fields.map((fld,i)=>`<button class="chip" style="background:${i===STATE.activeField?'var(--g1)':'var(--w)'};color:${i===STATE.activeField?'#fff':'var(--g2)'};border-color:var(--g3)" onclick="setField(${i})">🌱 ${fld.name}</button>`).join('')}
+  </div>`:'';
+
+  const nextCard=next?`<div class="card card-n" style="margin-bottom:12px">
+    <p class="lbl" style="margin-bottom:8px;color:var(--g2)">⏰ Próxima actividad programada</p>
+    <div style="display:flex;gap:11px;align-items:flex-start">
+      <div style="width:13px;height:13px;border-radius:50%;background:${AT[next.type]?.color};margin-top:3px;flex-shrink:0;box-shadow:0 0 0 4px ${AT[next.type]?.bg}"></div>
+      <div style="flex:1">
+        <p style="font-size:15px;font-weight:700;color:var(--t1);line-height:1.3">${next.title}</p>
+        <p style="font-size:11px;color:var(--t3);margin-top:5px">📆 ${fdate(next.date)}</p>
+        <span class="bdg" style="background:${AT[next.type]?.bg};color:${AT[next.type]?.text};margin-top:7px;display:inline-block">${AT[next.type]?.label}</span>
+      </div>
+    </div>
+    <button class="btn btn-o btn-sm" style="margin-top:12px" onclick="goTab('calendario')">Ver en el calendario →</button>
+  </div>`:'';
+
+  const advCard=advices.length>0?`<div class="adv adv-${advices[0].t}"><span class="adv-ic">${advices[0].i}</span><span>${advices[0].m}</span></div>`:'';
+
+  const legendItems=Object.entries(AT).map(([k,v])=>{
+    const t=f.activities.filter(a=>a.type===k).length;
+    const d=f.activities.filter(a=>a.type===k&&a.completed).length;
+    return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--cream2)">
+      <div style="width:10px;height:10px;border-radius:50%;background:${v.color};flex-shrink:0"></div>
+      <span style="font-size:11px;color:var(--t2);flex:1">${v.label}</span>
+      <span style="font-size:10px;color:var(--t4);font-weight:700">${d}/${t}</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <div style="background:linear-gradient(180deg,#d8f3dc 0%,#f0faf4 100%);padding-top:14px">
+    <div style="padding:0 16px 10px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <p style="font-size:22px;font-weight:800;color:var(--g1);line-height:1.2">¡Hola, agricultor! 👋</p>
+          <p style="font-size:12px;color:var(--t2);margin-top:4px;text-transform:capitalize">${today}</p>
+          <p style="font-size:11px;color:var(--t3);margin-top:1px">📍 ${MANCHAY.name}</p>
+        </div>
+        ${wBadge}
+      </div>
+    </div>
+    ${farmSVG()}
+  </div>
+  <div class="s" style="padding-top:14px">
+    ${fieldChips}
+    <div class="card card-g" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <p class="lbl" style="margin-bottom:4px">Parcela activa</p>
+          <p style="font-size:20px;font-weight:800;color:var(--g1)">${f.name}</p>
+          <p style="font-size:11px;color:var(--t3);margin-top:3px">🍓 Fresa · Trasplantado el ${fdate(f.plantDate)}</p>
+        </div>
+        <div style="background:var(--g1);border-radius:12px;padding:6px 10px;text-align:center;flex-shrink:0">
+          <div style="font-size:13px;font-weight:800;color:#fff">${prog}%</div>
+          <div style="font-size:9px;color:rgba(255,255,255,.7);margin-top:1px">avance</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:12px;color:var(--t2);font-weight:500">Progreso del ciclo productivo</span>
+        <span style="font-size:11px;color:var(--t3)">${done}/${f.activities.length}</span>
+      </div>
+      <div class="pb"><div class="pf" style="width:${prog}%"></div></div>
+      <p style="font-size:11px;color:var(--g3);margin-top:7px;font-weight:600">Rendimiento estimado: ~${estKg} kg · S/ ${(parseFloat(estKg)*5.5).toFixed(0)} aprox.</p>
+    </div>
+    <div class="sg">
+      <div class="sc"><div class="sv">${f.beds}</div><div class="sl">Camas</div></div>
+      <div class="sc"><div class="sv">${totalP}</div><div class="sl">Plantas</div></div>
+      <div class="sc"><div class="sv">${estKg}</div><div class="sl">kg est.</div></div>
+    </div>
+    ${nextCard}
+    ${advCard}
+    <p class="lbl" style="margin-bottom:9px">Accesos rápidos</p>
+    <div class="qg">
+      <button class="qb" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8" onclick="goTab('calendario')"><span style="font-size:20px">📅</span><span>Ver calendario</span></button>
+      <button class="qb" style="background:#f0fdf6;border-color:#86efac;color:var(--g1)" onclick="goTab('clima')"><span style="font-size:20px">🌤️</span><span>Clima en vivo</span></button>
+      <button class="qb" style="background:#f0fdf4;border-color:#86efac;color:var(--g2)" onclick="goTab('campo')"><span style="font-size:20px">🌱</span><span>Nueva parcela</span></button>
+      <button class="qb" style="background:#fafafa;border-color:#e2e8f0;color:#475569" onclick="goTab('tools')"><span style="font-size:20px">🔧</span><span>Herramientas</span></button>
+    </div>
+    <div class="card">
+      <p style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:12px">🗺️ Leyenda del calendario</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">${legendItems}</div>
+    </div>
+  </div>`;
+}
+
+function renderCalendar(){
+  const f=STATE.fields[STATE.activeField]||STATE.fields[0];
+  const cm=STATE.calMonth;
+  const dim=new Date(cm.getFullYear(),cm.getMonth()+1,0).getDate();
+  const fd=new Date(cm.getFullYear(),cm.getMonth(),1).getDay();
+  const now=new Date();
+
+  const actMap={};
+  f.activities.forEach(act=>{
+    const d=new Date(act.date+'T12:00:00');
+    if(d.getMonth()===cm.getMonth()&&d.getFullYear()===cm.getFullYear()){
+      const day=d.getDate();
+      if(!actMap[day])actMap[day]=[];
+      actMap[day].push(act);
+    }
+  });
+
+  const cells=Array(fd).fill('<div></div>').join('');
+  const days=Array.from({length:dim},(_,i)=>{
+    const day=i+1;
+    const acts=actMap[day]||[];
+    const isSel=STATE.selDay===day;
+    const isTod=day===now.getDate()&&cm.getMonth()===now.getMonth()&&cm.getFullYear()===now.getFullYear();
+    const dotColors=acts.slice(0,3).map(a=>`<div class="dot" style="background:${isSel?'rgba(255,255,255,.85)':AT[a.type]?.color||'#ccc'};opacity:${a.completed?.45:1}"></div>`).join('');
+    return `<button class="cd${isSel?' sel':isTod?' tod':''}" onclick="selDay(${day})">
+      <span class="dn">${day}</span>
+      <div class="dots">${dotColors}</div>
+    </button>`;
+  }).join('');
+
+  const legend=Object.entries(AT).map(([k,v])=>`<div class="tdot"><div style="width:8px;height:8px;border-radius:50%;background:${v.color}"></div><span>${v.label}</span></div>`).join('');
+
+  let detail='';
+  if(STATE.selDay){
+    const selActs=actMap[STATE.selDay]||[];
+    const dayName=DS[new Date(cm.getFullYear(),cm.getMonth(),STATE.selDay).getDay()];
+    const actItems=selActs.length===0
+      ?'<div class="empty" style="padding:16px 0"><div style="font-size:32px;margin-bottom:6px">🌿</div><p style="font-size:13px;color:var(--t3)">Sin actividades este día.</p></div>'
+      :selActs.map(act=>{
+        const idx=f.activities.findIndex(a=>a.id===act.id);
+        const done=act.completed;
+        return `<div class="ai">
+          <div class="ai-dot" style="background:${AT[act.type]?.color};box-shadow:0 0 0 3px ${AT[act.type]?.bg}"></div>
+          <div style="flex:1">
+            <p class="ai-t${done?' done':''}">${act.title}</p>
+            <p class="ai-d">${act.desc}</p>
+            <span class="bdg" style="background:${AT[act.type]?.bg};color:${AT[act.type]?.text};margin-top:6px;display:inline-block">${AT[act.type]?.label}</span>
+          </div>
+          <button class="chk${done?' done':''}" onclick="toggleAct(${STATE.activeField},${idx})">${done?'✓':''}</button>
+        </div>`;
+      }).join('');
+    detail=`<div class="card"><p style="font-size:14px;font-weight:700;color:var(--t1);margin-bottom:13px">${dayName}, ${STATE.selDay} de ${MONTHS[cm.getMonth()]} ${cm.getFullYear()}</p>${actItems}</div>`;
+  } else {
+    const sortedDays=Object.keys(actMap).sort((a,b)=>+a-+b);
+    const monthList=sortedDays.length===0
+      ?`<div class="empty"><div style="font-size:48px;margin-bottom:10px">📅</div><p style="font-size:13px;font-weight:600;color:var(--t3)">Sin actividades en ${MONTHS[cm.getMonth()]}.</p><p style="font-size:12px;color:var(--t4);margin-top:4px">Navega con las flechas del calendario.</p></div>`
+      :`<div class="card"><p style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:11px">Actividades de ${MONTHS[cm.getMonth()]}</p>
+        ${sortedDays.map(day=>`
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;cursor:pointer;padding:8px 10px;border-radius:11px;background:var(--cream2)" onclick="selDay(${day})">
+            <div style="width:34px;height:34px;border-radius:10px;background:var(--g6);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #95d5b2">
+              <span style="font-size:12px;font-weight:800;color:var(--g1)">${day}</span>
+            </div>
+            <div style="flex:1;display:flex;flex-wrap:wrap;gap:4px">
+              ${actMap[day].map(a=>`<span style="font-size:11px;background:${AT[a.type]?.bg};color:${AT[a.type]?.text};padding:3px 9px;border-radius:99px;font-weight:500;opacity:${a.completed?.55:1}">${a.title}</span>`).join('')}
+            </div>
+            <span style="color:var(--t4);font-size:18px;font-weight:700">›</span>
+          </div>
+        `).join('')}
+      </div>`;
+    detail=monthList;
+  }
+
+  return `<div class="s">
+    <p style="font-size:20px;font-weight:800;color:var(--t1);margin-bottom:4px">📅 Calendario</p>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:13px">Tu guía de campo, todo el año</p>
+    <div class="cal-box">
+      <div class="cal-hd">
+        <button class="cal-nav" onclick="calPrev()">‹</button>
+        <span class="cal-m">${MONTHS[cm.getMonth()]} ${cm.getFullYear()}</span>
+        <button class="cal-nav" onclick="calNext()">›</button>
+      </div>
+      <div class="cal-grid" style="padding:6px 8px 2px">${WL.map(d=>`<div class="chd">${d}</div>`).join('')}</div>
+      <div class="cal-grid" style="padding:2px 8px 10px">${cells}${days}</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px">${legend}</div>
+    ${detail}
+  </div>`;
+}
+
+function renderCampo(){
+  const f=STATE.fields[STATE.activeField]||STATE.fields[0];
+  const prog=progress(f);
+  const chips=STATE.fields.length>1?`<div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:7px;margin-bottom:10px;scrollbar-width:none">
+    ${STATE.fields.map((fld,i)=>`<button class="chip" style="background:${i===STATE.activeField?'var(--g1)':'var(--w)'};color:${i===STATE.activeField?'#fff':'var(--g2)'};border-color:var(--g3)" onclick="setField(${i})">🍓 ${fld.name}</button>`).join('')}
+  </div>`:'';
+
+  const nf=STATE.nf;
+  const formBlock=STATE.showForm?`<div class="card" style="border:1.5px solid #86efac;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--cream2)">
+      <div style="width:42px;height:42px;border-radius:12px;background:var(--g6);display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #95d5b2">🍓</div>
+      <div><p style="font-size:14px;font-weight:700;color:var(--t1)">Registrar nueva parcela</p><p style="font-size:11px;color:var(--t3)">Cultivo: Fresa · Manchay, Lima</p></div>
+    </div>
+    <div class="fg"><label>Nombre de la parcela</label><input id="nf-name" value="${nf.name}" placeholder="Ej: Cama 2 — Zona Norte" oninput="updateNF('name',this.value)"></div>
+    <div class="fg"><label>Fecha de trasplante</label><input id="nf-date" type="date" value="${nf.plantDate}" oninput="updateNF('plantDate',this.value)"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fg"><label>N° de camas</label><input type="number" min="1" max="200" value="${nf.beds}" oninput="updateNF('beds',this.value)"></div>
+      <div class="fg"><label>Plantas por cama</label><input type="number" min="5" max="500" value="${nf.plantsPerBed}" oninput="updateNF('plantsPerBed',this.value)"></div>
+    </div>
+    ${nf.name&&nf.plantDate?`<div style="background:var(--g6);border:1px solid #95d5b2;border-radius:10px;padding:10px 13px;margin-bottom:12px"><p style="font-size:12px;color:var(--g1);font-weight:600">📊 ${(parseInt(nf.beds)||0)*(parseInt(nf.plantsPerBed)||0)} plantas · Est. ${Math.round((parseInt(nf.beds)||0)*(parseInt(nf.plantsPerBed)||0)*0.28)} kg/ciclo</p></div>`:''}
+    <button class="btn btn-p" onclick="addField()">✅ Guardar y generar calendario automáticamente</button>
+  </div>`:'';
+
+  const actList=f.activities.map((act,i)=>`<div class="ai">
+    <div class="ai-dot" style="background:${AT[act.type]?.color};box-shadow:0 0 0 3px ${AT[act.type]?.bg}"></div>
+    <div style="flex:1">
+      <p class="ai-t${act.completed?' done':''}">${act.title}</p>
+      <p class="ai-dt">${fshort(act.date)}</p>
+    </div>
+    <button class="chk${act.completed?' done':''}" onclick="toggleAct(${STATE.activeField},${i})">${act.completed?'✓':''}</button>
+  </div>`).join('');
+
+  const totalP=f.beds*f.plantsPerBed;
+  return `<div class="s">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div><p style="font-size:20px;font-weight:800;color:var(--t1)">🌱 Mi Campo</p><p style="font-size:12px;color:var(--t3);margin-top:2px">Gestión de parcelas · Fresa Manchay</p></div>
+      <button class="btn btn-p btn-sm" onclick="toggleForm()">${STATE.showForm?'✕ Cancelar':'+ Nueva parcela'}</button>
+    </div>
+    ${formBlock}${chips}
+    <div class="card card-g" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div>
+          <p style="font-size:17px;font-weight:700;color:var(--g1)">${f.name}</p>
+          <p style="font-size:12px;color:var(--t3);margin-top:2px">Trasplante: ${fdate(f.plantDate)}</p>
+        </div>
+        <span class="bdg" style="background:var(--g5);color:var(--g1);border:1px solid #95d5b2">🍓 Fresa</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+        ${[{l:'Camas',v:f.beds},{l:'Plantas/cama',v:f.plantsPerBed},{l:'Total',v:totalP}].map(s=>`<div style="background:rgba(255,255,255,.8);border-radius:10px;padding:10px 6px;text-align:center;border:1px solid #95d5b2"><div style="font-size:19px;font-weight:800;color:var(--g1)">${s.v}</div><div style="font-size:10px;color:var(--t3);margin-top:3px;font-weight:600">${s.l}</div></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:12px;color:var(--t2);font-weight:500">Progreso del ciclo</span>
+        <span style="font-size:12px;font-weight:800;color:var(--g1)">${prog}%</span>
+      </div>
+      <div class="pb"><div class="pf" style="width:${prog}%"></div></div>
+      <p style="font-size:11px;color:var(--g3);margin-top:7px;font-weight:600">~${Math.round(totalP*0.28)} kg/ciclo · S/ ${Math.round(totalP*0.28*5.5)} aprox.</p>
+    </div>
+    <div class="card"><p style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:12px">✅ Actividades del ciclo completo</p>${actList}</div>
+  </div>`;
+}
+
+function renderClima(){
+  const w=STATE.weather;
+  const advices=getAdvices();
+  const fday=(s,i)=>{if(i===0)return'Hoy';if(i===1)return'Mañana';return DS[new Date(s+'T12:00:00').getDay()];};
+
+  const weatherCard=!w.loading&&!w.error&&w.temp!=null?`
+  <div class="w-card">
+    <p style="font-size:10px;opacity:.72;margin-bottom:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:600">Ahora mismo en Manchay</p>
+    <div style="display:flex;align-items:flex-end;gap:10px">
+      <span class="w-tmp">${w.temp}°</span>
+      <div style="padding-bottom:8px">
+        <div style="font-size:42px;line-height:1">${wi(w.weatherCode)}</div>
+        <p style="font-size:14px;font-weight:600;margin-top:4px">${wd(w.weatherCode)}</p>
+        <p style="font-size:11px;opacity:.73;margin-top:2px">Sensación: ${w.feelsLike}°C ${w.precipitation>0?`· 🌧️ ${w.precipitation.toFixed(1)}mm`:''}</p>
+      </div>
+    </div>
+    <div class="wg">
+      <div><div class="wgl">💧 Humedad</div><div class="wgv">${w.humidity}%</div></div>
+      <div><div class="wgl">💨 Viento</div><div class="wgv">${w.wind} km/h</div></div>
+      <div><div class="wgl">☀️ UV</div><div class="wgv">${w.uv!=null?w.uv:'—'}</div></div>
+    </div>
+    <p style="font-size:9px;opacity:.47;margin-top:12px;text-align:right">Actualizado: ${w.updatedAt} · Open-Meteo API</p>
+  </div>
+  ${w.forecast&&w.forecast.length>0?`<p style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:10px">📆 Pronóstico 5 días — Manchay</p>
+    ${w.forecast.map((f,i)=>`<div class="fc">
+      <span style="font-size:12px;font-weight:700;color:var(--t2);width:62px;flex-shrink:0">${fday(f.date,i)}</span>
+      <span style="font-size:21px;flex-shrink:0">${wi(f.code)}</span>
+      <span style="font-size:12px;color:var(--t3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${wd(f.code)}</span>
+      ${parseFloat(f.precip)>0?`<span style="font-size:11px;color:#1d4ed8;font-weight:600;flex-shrink:0">💧${f.precip}mm</span>`:''}
+      <span style="font-size:13px;font-weight:700;color:var(--g1);flex-shrink:0;margin-left:6px">${f.max}°<span style="font-weight:400;color:var(--t4)">/${f.min}°</span></span>
+    </div>`).join('')}`:''}`:'';
+
+  const climaInfo=[
+    {e:'🌡️',l:'Temperatura óptima',v:'15–22°C',s:'Manchay: 16-20°C promedio ✅ Ideal para fresa'},
+    {e:'💧',l:'Humedad relativa',v:'50–70%',s:'Manchay: 75-85% ⚠️ Gestionar Botrytis activamente'},
+    {e:'🌧️',l:'Agua requerida',v:'600–700 mm/año',s:'Riego artificial indispensable en Manchay'},
+    {e:'☀️',l:'Horas de sol',v:'6–8 h/día',s:'Orientar camas de Norte a Sur'},
+    {e:'⛰️',l:'Altitud de Manchay',v:'~710 m s.n.m.',s:'Pachacamac, Lima — zona apta para fresa'},
+    {e:'🌫️',l:'Temporada de neblina',v:'Jun–Nov',s:'⚠️ Favorece Botrytis. Aumentar vigilancia'},
+  ].map(item=>`<div style="display:flex;gap:11px;padding:9px 11px;background:var(--cream2);border-radius:11px;margin-bottom:7px;border:1px solid var(--cream3)">
+    <span style="font-size:22px;flex-shrink:0">${item.e}</span>
+    <div><p style="font-size:12px;font-weight:600;color:var(--t1)">${item.l}: <span style="color:var(--g2)">${item.v}</span></p><p style="font-size:11px;color:var(--t3);margin-top:2px">${item.s}</p></div>
+  </div>`).join('');
+
+  return `<div class="s">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div><p style="font-size:20px;font-weight:800;color:var(--t1)">🌤️ Clima en Manchay</p><p style="font-size:11px;color:var(--t3);margin-top:2px">📍 ${MANCHAY.name} · ${MANCHAY.alt} m s.n.m. · Tiempo real</p></div>
+      <button class="btn btn-o btn-sm" onclick="loadWeather()">↻</button>
+    </div>
+    ${w.loading?'<div style="text-align:center;padding:44px 0;color:var(--t3)"><span class="spin" style="font-size:38px;display:block;margin-bottom:12px">⏳</span><p style="font-size:13px;font-weight:600">Conectando con la API del clima...</p></div>':''}
+    ${w.error&&!w.loading?`<div class="adv adv-err"><span class="adv-ic">❌</span><div><p style="font-weight:600;margin-bottom:7px">${w.error}</p><button class="btn btn-p btn-sm" onclick="loadWeather()">Reintentar</button></div></div>`:''}
+    ${weatherCard}
+    <p style="font-size:13px;font-weight:700;color:var(--t1);margin:14px 0 10px">🍓 Recomendaciones del día</p>
+    ${advices.length===0&&!w.loading&&!w.error?'<div class="adv adv-ok"><span class="adv-ic">✅</span><span>Condiciones en Manchay dentro del rango óptimo para la fresa. ¡Buen día de trabajo!</span></div>':''}
+    ${advices.map(a=>`<div class="adv adv-${a.t}"><span class="adv-ic">${a.i}</span><span>${a.m}</span></div>`).join('')}
+    <div class="card" style="margin-top:4px"><p style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:12px">📋 Condiciones ideales · Fresa en Manchay</p>${climaInfo}</div>
+  </div>`;
+}
+
+function renderTools(){
+  const TOOL_TABS=[
+    {id:'fertilizacion',l:'🧪 Fertilización'},
+    {id:'riego',l:'💧 Riego'},
+    {id:'plagas',l:'🦟 Plagas'},
+    {id:'enfermedades',l:'🍄 Enfermedades'},
+    {id:'deficiencias',l:'🌿 Deficiencias'},
+    {id:'cronograma',l:'📆 Cronograma'},
+    {id:'costos',l:'💰 Costos'},
+    {id:'calculadora',l:'🔧 Calculadora'},
+  ];
+  const tabRow=`<div class="tt-row">${TOOL_TABS.map(t=>`<button class="tt-btn${STATE.toolTab===t.id?' on':''}" onclick="setToolTab('${t.id}')">${t.l}</button>`).join('')}</div>`;
+
+  let content='';
+  const tt=STATE.toolTab;
+
+  if(tt==='fertilizacion'){
+    const rows=FERTIL_APPS.map(f=>`<tr>
+      <td style="text-align:center;font-weight:700;color:var(--g1)">${f.n}</td>
+      <td style="text-align:center">${f.dia}</td>
+      <td>${f.etapa}</td>
+      <td style="color:#166534;font-weight:600">${f.N}</td>
+      <td style="color:#1d4ed8;font-weight:600">${f.P}</td>
+      <td style="color:#b45309;font-weight:600">${f.K}</td>
+      <td style="color:#6d28d9;font-weight:600">${f.Mg}</td>
+    </tr>`).join('');
+    const stRows=FERTIL_STAGE.map(s=>`<tr><td>${s.etapa}</td><td style="text-align:center;font-size:10px">${s.dias}</td><td style="color:#166534;font-weight:600">${s.N}</td><td style="color:#1d4ed8;font-weight:600">${s.P}</td><td style="color:#b45309;font-weight:600">${s.K}</td><td style="color:#0369a1;font-weight:600;font-size:10px">${s.agua}</td></tr>`).join('');
+    const frRows=FERTIRRIEGO.map(f=>`<tr><td>${f.etapa}</td><td style="color:#166534;font-weight:600">${f.N}%</td><td style="color:#1d4ed8;font-weight:600">${f.P}%</td><td style="color:#b45309;font-weight:600">${f.K}%</td></tr>`).join('');
+    content=`
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#fef3c7;border:1px solid #fde68a">🧪</div><div><p class="tb-t">Programa de 9 aplicaciones</p><p class="tb-s">Según fase de desarrollo · Siembra: 2 de abril</p></div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>N°</th><th>Días</th><th>Fase / Etapa</th><th>N</th><th>P₂O₅</th><th>K₂O</th><th>MgO</th></tr></thead><tbody>${rows}<tr><td colspan="3">TOTAL ANUAL (kg/ha)</td><td style="color:#166534">${FERTIL_TOTAL.N}</td><td style="color:#1d4ed8">${FERTIL_TOTAL.P}</td><td style="color:#b45309">${FERTIL_TOTAL.K}</td><td style="color:#6d28d9">${FERTIL_TOTAL.Mg}</td></tr></tbody></table></div>
+      <div class="adv adv-info" style="margin-top:10px;margin-bottom:0"><span class="adv-ic">ℹ️</span><span style="font-size:11px">Las fechas son referenciales. Ajustar según condiciones climáticas y del cultivo. Aplicar fertilizantes fraccionados después del riego.</span></div>
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#f0fdf4;border:1px solid #95d5b2">📊</div><div><p class="tb-t">Dosis por etapa fenológica (kg/ha)</p><p class="tb-s">Fertilización + necesidades de agua por etapa</p></div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Etapa</th><th>Días</th><th>N</th><th>P₂O₅</th><th>K₂O</th><th>Agua/día</th></tr></thead><tbody>${stRows}</tbody></table></div>
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#f5f0ff;border:1px solid #c4b5fd">💉</div><div><p class="tb-t">Fertirrigación — % por etapa</p><p class="tb-s">Distribución de nutrientes en fertirriego</p></div></div>
+      <table class="tbl"><thead><tr><th>Etapa</th><th>N (%)</th><th>P (%)</th><th>K (%)</th></tr></thead><tbody>${frRows}</tbody></table>
+    </div>`;
+  }
+
+  if(tt==='riego'){
+    const etapas=[
+      {e:'🌱',fase:'Establecimiento',dias:'0–30 días',mm:'2–3 mm/día',c:'#d8f3dc'},
+      {e:'🌿',fase:'Desarrollo vegetativo',dias:'31–60 días',mm:'3–4 mm/día',c:'#b7e4c7'},
+      {e:'🌸',fase:'Floración',dias:'61–90 días',mm:'4–5 mm/día',c:'#95d5b2'},
+      {e:'🍓',fase:'Fructificación',dias:'91–180 días',mm:'5–6 mm/día',c:'#52b788'},
+      {e:'🏁',fase:'Final de campaña',dias:'>180 días',mm:'3–4 mm/día',c:'#74c69d'},
+    ];
+    content=`
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#dbeafe;border:1px solid #93c5fd">💧</div><div><p class="tb-t">Sistemas de riego</p><p class="tb-s">Comparativa de eficiencia</p></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+        <div style="background:#eff6ff;border-radius:12px;padding:13px;border:1px solid #93c5fd"><p style="font-size:13px;font-weight:700;color:#1d4ed8;margin-bottom:6px">💧 Riego por Goteo</p><p style="font-size:12px;color:var(--t2)">Eficiencia: <strong>90–95%</strong></p><p style="font-size:12px;color:var(--t2)">Ahorro: <strong>30–50%</strong></p><p style="font-size:11px;color:var(--t3);margin-top:5px">4,000–6,000 m³/ha/campaña</p></div>
+        <div style="background:var(--cream2);border-radius:12px;padding:13px;border:1px solid var(--cream3)"><p style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:6px">🌊 Riego por Gravedad</p><p style="font-size:12px;color:var(--t2)">Eficiencia: <strong>40–60%</strong></p><p style="font-size:12px;color:var(--t2)">Mayor consumo</p><p style="font-size:11px;color:var(--t3);margin-top:5px">6,000–8,000 m³/ha/campaña</p></div>
+      </div>
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#d8f3dc;border:1px solid #95d5b2">📏</div><div><p class="tb-t">Necesidades de agua por etapa</p><p class="tb-s">mm/día según fase de desarrollo</p></div></div>
+      ${etapas.map(s=>`<div style="display:flex;gap:10px;padding:9px 11px;background:${s.c}33;border-radius:10px;margin-bottom:7px;border:1px solid ${s.c}">
+        <span style="font-size:20px;flex-shrink:0">${s.e}</span>
+        <div style="flex:1"><p style="font-size:12px;font-weight:700;color:var(--g1)">${s.fase} <span style="font-weight:400;color:var(--t3);font-size:11px">(${s.dias})</span></p></div>
+        <span style="font-size:13px;font-weight:800;color:var(--g1);flex-shrink:0">${s.mm}</span>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  if(tt==='plagas'){
+    const p=PLAGAS[STATE.plagaSel];
+    const pillRow=`<div class="pill-row">${PLAGAS.map((pl,i)=>`<button class="pill" style="background:${STATE.plagaSel===i?'#dc2626':'#fff1f2'};color:${STATE.plagaSel===i?'#fff':'#dc2626'};border-color:#fca5a5" onclick="setPlagaSel(${i})">${pl.emoji} ${pl.nombre}</button>`).join('')}</div>`;
+    const qItems=p.quimico?`<p style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">🧪 Control Químico</p>${p.quimico.map(q=>`<div class="ctl-item" style="background:#fff1f2;border-color:#fca5a5"><span class="ctl-bullet" style="color:#dc2626">•</span><span style="font-size:12px;color:var(--t1)">${q}</span></div>`).join('')}`:'';
+    const oItems=p.organico?`<p style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 7px">🌿 Control Orgánico</p>${p.organico.map(q=>`<div class="ctl-item" style="background:var(--g6);border-color:#95d5b2"><span class="ctl-bullet" style="color:var(--g2)">•</span><span style="font-size:12px;color:var(--t1)">${q}</span></div>`).join('')}`:'';
+    const cItems=p.cultural?`<p style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 7px">🚜 Control Cultural</p>${p.cultural.map(q=>`<div class="ctl-item" style="background:#fafafa;border-color:var(--cream3)"><span class="ctl-bullet" style="color:var(--t3)">•</span><span style="font-size:12px;color:var(--t1)">${q}</span></div>`).join('')}`:'';
+    content=`<div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#fee2e2;border:1px solid #fca5a5">🦟</div><div><p class="tb-t">Control de plagas — Fresa</p><p class="tb-s">Selecciona la plaga para ver el control</p></div></div>
+      ${pillRow}
+      <div style="background:#fff1f2;border-radius:12px;padding:12px 14px;margin-bottom:12px;border:1px solid #fca5a5">
+        <p style="font-size:14px;font-weight:700;color:#be123c">${p.emoji} ${p.nombre}</p>
+        <p style="font-size:11px;color:var(--t3);font-style:italic;margin-top:2px">${p.cientifico}</p>
+      </div>
+      ${qItems}${oItems}${cItems}
+    </div>`;
+  }
+
+  if(tt==='enfermedades'){
+    const e=ENFERMEDADES[STATE.enfSel];
+    const pillRow=`<div class="pill-row">${ENFERMEDADES.map((en,i)=>`<button class="pill" style="background:${STATE.enfSel===i?'#7c3aed':'#fdf4ff'};color:${STATE.enfSel===i?'#fff':'#6d28d9'};border-color:#c4b5fd" onclick="setEnfSel(${i})">${en.emoji} ${en.nombre.split(' ').slice(0,2).join(' ')}</button>`).join('')}</div>`;
+    const riesgoBg=e.riesgo==='alto'?'#fee2e2':e.riesgo==='medio'?'#fef3c7':'#d8f3dc';
+    const riesgoC=e.riesgo==='alto'?'#7f1d1d':e.riesgo==='medio'?'#78350f':'#1b4332';
+    const qItems=e.quimico?`<p style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">🧪 Control Químico</p>${e.quimico.map(q=>`<div class="ctl-item" style="background:#fdf4ff;border-color:#c4b5fd"><span class="ctl-bullet" style="color:#6d28d9">•</span><span style="font-size:12px;color:var(--t1)">${q}</span></div>`).join('')}`:'';
+    const oItems=e.organico?`<p style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 7px">🌿 Control Orgánico / Biológico</p>${e.organico.map(q=>`<div class="ctl-item" style="background:var(--g6);border-color:#95d5b2"><span class="ctl-bullet" style="color:var(--g2)">•</span><span style="font-size:12px;color:var(--t1)">${q}</span></div>`).join('')}`:'';
+    content=`<div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#fdf4ff;border:1px solid #c4b5fd">🍄</div><div><p class="tb-t">Control de enfermedades</p><p class="tb-s">Selecciona la enfermedad para ver el control</p></div></div>
+      ${pillRow}
+      <div style="background:#fdf4ff;border-radius:12px;padding:12px 14px;margin-bottom:12px;border:1px solid #c4b5fd">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><p style="font-size:14px;font-weight:700;color:#6d28d9">${e.emoji} ${e.nombre}</p><p style="font-size:11px;color:var(--t3);font-style:italic;margin-top:2px">${e.cientifico}</p></div>
+          <span class="bdg" style="background:${riesgoBg};color:${riesgoC}">Riesgo ${e.riesgo}</span>
+        </div>
+      </div>
+      ${qItems}${oItems}
+    </div>`;
+  }
+
+  if(tt==='deficiencias'){
+    content=`<div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#fef3c7;border:1px solid #fde68a">🌿</div><div><p class="tb-t">Deficiencias nutricionales</p><p class="tb-s">Síntomas visuales por elemento · Fresa</p></div></div>
+      ${DEFICIENCIAS.map(d=>`<div class="def-row">
+        <div class="def-sym" style="background:${d.color};color:${d.tc}">${d.elem}</div>
+        <div style="flex:1"><p style="font-size:12px;font-weight:700;color:var(--t1)">${d.nombre} (${d.elem})</p><p style="font-size:11px;color:var(--t2);margin-top:2px;line-height:1.5">${d.sintoma}</p></div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  if(tt==='cronograma'){
+    const cron=[
+      {p:'Enero – Marzo',f:'Preparación del suelo / Soca',e:'🚜',d:'Limpieza del terreno y aplicación de abono orgánico para asegurar buen drenaje y evitar pudrición de raíces. Período de Mantenimiento/Soca para plantas del segundo año.'},
+      {p:'Abril – Mayo',f:'Trasplante',e:'🌱',d:'Se aprovechan las temperaturas más frescas del otoño para inducir una buena floración. Época óptima para el trasplante en Manchay.'},
+      {p:'Junio – Julio',f:'Desarrollo y floración',e:'🌸',d:'La planta crece activamente y requiere humedad constante. Etapa crítica de desarrollo radicular y crecimiento vegetativo intenso.'},
+      {p:'Agosto – Diciembre',f:'Cosecha',e:'🍓',d:'Los frutos alcanzan el tamaño óptimo y más del 80% de color rojo. Cosechas continuas cada 7–10 días. Mayor período de producción del año.'},
+    ];
+    const stages=[
+      {e:'🌱',label:'Trasplante',dias:'Día 0',c:'#d8f3dc'},
+      {e:'🌿',label:'Enraizamiento',dias:'0–30 días',c:'#b7e4c7'},
+      {e:'🍃',label:'Desarrollo vegetativo',dias:'30–90 días',c:'#95d5b2'},
+      {e:'🌸',label:'Inicio floración',dias:'90–150 días',c:'#fde68a'},
+      {e:'🌺',label:'Floración/Fruct.',dias:'150–200 días',c:'#fdba74'},
+      {e:'🍓',label:'Fructificación',dias:'160–270 días',c:'#fca5a5'},
+    ];
+    content=`
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#d8f3dc;border:1px solid #95d5b2">📆</div><div><p class="tb-t">Cronograma Agrícola Anual</p><p class="tb-s">Etapas del cultivo de fresa en Manchay</p></div></div>
+      ${cron.map(c=>`<div style="display:flex;gap:11px;padding:12px 13px;background:var(--cream2);border-radius:12px;margin-bottom:9px;border:1px solid var(--cream3)">
+        <span style="font-size:24px;flex-shrink:0;margin-top:2px">${c.e}</span>
+        <div><p style="font-size:11px;font-weight:700;color:var(--g2);text-transform:uppercase;letter-spacing:.06em">${c.p}</p><p style="font-size:13px;font-weight:700;color:var(--t1);margin-top:2px">${c.f}</p><p style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.55">${c.d}</p></div>
+      </div>`).join('')}
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#dbeafe;border:1px solid #93c5fd">🌱</div><div><p class="tb-t">Etapas de desarrollo de la fresa</p><p class="tb-s">Desde trasplante hasta fructificación</p></div></div>
+      <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0">
+        ${stages.map(s=>`<div style="background:${s.c};border-radius:12px;padding:10px 12px;min-width:88px;text-align:center;flex:0 0 auto">
+          <div style="font-size:22px">${s.e}</div>
+          <p style="font-size:10px;font-weight:700;color:var(--t1);margin-top:4px;line-height:1.3">${s.label}</p>
+          <p style="font-size:9px;color:var(--t3);margin-top:2px">${s.dias}</p>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  if(tt==='costos'){
+    const rRows=COSTOS_RIEGO.map(r=>`<tr><td>${r.labor}</td><td>${r.grav}</td><td style="color:#1d4ed8;font-weight:${r.labor.includes('TOTAL')?700:400}">${r.goteo}</td></tr>`).join('');
+    const nRows=COSTOS_NUTRI.map(r=>`<tr><td>${r.ins}</td><td style="font-size:10px">${r.cant}</td><td style="color:var(--g1);font-weight:600">${r.costo}</td></tr>`).join('');
+    content=`
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#dbeafe;border:1px solid #93c5fd">🚿</div><div><p class="tb-t">Costos de riego (S/ha)</p><p class="tb-s">Inversión estimada por sistema de riego</p></div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Labor agronómica</th><th>Gravedad</th><th>Goteo</th></tr></thead><tbody>${rRows}</tbody></table></div>
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#fef3c7;border:1px solid #fde68a">🌿</div><div><p class="tb-t">Costos de nutrición (S/ha)</p><p class="tb-s">Insumos y cantidades referenciales</p></div></div>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Insumo</th><th>Cantidad</th><th>Costo S/</th></tr></thead><tbody>${nRows}</tbody></table></div>
+    </div>`;
+  }
+
+  if(tt==='calculadora'){
+    const f=STATE.fields[STATE.activeField]||STATE.fields[0];
+    const totalP=f?(f.beds*f.plantsPerBed):0;
+    const estKg=(totalP*0.28).toFixed(1);
+    const estSoles=(parseFloat(estKg)*5.5).toFixed(2);
+    const totalCost=STATE.costRows.reduce((s,r)=>s+(parseFloat(r.val)||0),0);
+    const ganancia=(parseFloat(estSoles)-totalCost).toFixed(2);
+    const gPos=parseFloat(ganancia)>=0;
+    const haNum=parseFloat(STATE.ha)||0;
+
+    const estBlock=totalP>0?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      ${[{l:'Total de plantas',v:totalP},{l:'kg est. por ciclo',v:estKg+' kg'},{l:'Ingreso estimado',v:'S/ '+estSoles},{l:'Precio ref. mercado',v:'S/ 5.50/kg'}].map(s=>`<div class="rb"><div class="rv">${s.v}</div><div class="rl">${s.l}</div></div>`).join('')}
+    </div><p style="font-size:11px;color:var(--t4)">*280 g/planta/ciclo en condiciones de Manchay.</p>`
+    :`<div class="adv adv-info"><span class="adv-ic">ℹ️</span><span>Agrega una parcela en "Mi Campo" para ver estimaciones.</span></div>`;
+
+    const haBlock=haNum>0?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+      ${[
+        {l:'Metros cuadrados',v:(haNum*10000).toLocaleString('es-PE',{maximumFractionDigits:0})+' m²'},
+        {l:'Metros lineales (lado)',v:Math.round(Math.sqrt(haNum*10000))+' m'},
+        {l:'Acres',v:(haNum*2.47105).toFixed(3)+' ac'},
+        {l:'Plantas posibles',v:Math.round(haNum*10000/0.12).toLocaleString('es-PE')+' plantas'},
+        {l:'Agua goteo/campaña',v:(haNum*5000).toLocaleString('es-PE')+' m³'},
+        {l:'Agua gravedad/campaña',v:(haNum*7000).toLocaleString('es-PE')+' m³'},
+      ].map(s=>`<div class="rb"><div class="rv" style="font-size:14px">${s.v}</div><div class="rl">${s.l}</div></div>`).join('')}
+    </div>`:'';
+
+    const costBlock=totalCost>0?`<div style="background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:14px;padding:16px;box-shadow:0 4px 18px rgba(27,67,50,.3)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${totalP>0?10:0}px">
+        <span style="color:rgba(255,255,255,.78);font-size:13px;font-weight:500">Costo total estimado</span>
+        <span style="color:#fff;font-size:24px;font-weight:800">S/ ${totalCost.toFixed(2)}</span>
+      </div>
+      ${totalP>0&&parseFloat(estSoles)>0?`<div style="border-top:1px solid rgba(255,255,255,.17);padding-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="color:rgba(255,255,255,.75);font-size:12px">Ingreso estimado</span>
+          <span style="color:#fff;font-size:14px;font-weight:700">S/ ${estSoles}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px">
+          <span style="color:rgba(255,255,255,.75);font-size:12px">Ganancia neta</span>
+          <span style="font-size:16px;font-weight:800;color:${gPos?'#86efac':'#fca5a5'}">S/ ${ganancia} ${gPos?'✅':'⚠️'}</span>
+        </div>
+      </div>`:''}
+    </div>`:'';
+
+    content=`
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:var(--g6);border:1px solid #95d5b2">🍓</div><div><p class="tb-t">Estimador de rendimiento</p><p class="tb-s">Basado en tu parcela activa en Manchay</p></div></div>
+      ${estBlock}
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#eff6ff;border:1px solid #93c5fd">📐</div><div><p class="tb-t">Conversor de áreas agrícolas</p><p class="tb-s">Hectáreas a otras unidades</p></div></div>
+      <div class="fg" style="margin-bottom:0"><label>Ingresa la superficie (hectáreas)</label><input id="ha-input" type="number" min="0" step="0.001" placeholder="Ej: 0.5 ha" value="${STATE.ha}" oninput="updateHA(this.value)"></div>
+      ${haBlock}
+    </div>
+    <div class="tb">
+      <div class="tb-hd"><div class="tb-ic" style="background:#fefce8;border:1px solid #fde68a">💰</div><div><p class="tb-t">Calculadora de costos (S/)</p><p class="tb-s">Gastos de producción de fresa en Manchay</p></div></div>
+      <div id="cost-rows">
+        ${STATE.costRows.map((r,i)=>`<div style="display:flex;gap:9px;margin-bottom:9px;align-items:center">
+          <span style="font-size:12px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500">${r.label}</span>
+          <input type="number" min="0" step="0.5" placeholder="S/ 0" value="${r.val}" oninput="updateCostRow(${i},this.value)" style="width:95px;border:1.5px solid var(--cream3);border-radius:9px;padding:7px 10px;font-size:13px;color:var(--t1);outline:none;flex-shrink:0">
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:13px;margin-top:5px">
+        <input id="extra-cost" placeholder="+ Nueva categoría..." style="flex:1;border:1.5px solid var(--cream3);border-radius:9px;padding:8px 11px;font-size:13px;color:var(--t1);outline:none">
+        <button class="btn btn-p btn-sm" onclick="addCostRow()">+</button>
+      </div>
+      ${costBlock}
+    </div>`;
+  }
+
+  return `<div class="s">
+    <p style="font-size:20px;font-weight:800;color:var(--t1);margin-bottom:4px">🔧 Herramientas</p>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:13px">Guías técnicas y calculadoras para tu campo</p>
+    ${tabRow}
+    ${content}
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════
+   RENDER PRINCIPAL
+══════════════════════════════════════════════ */
+function render(){
+  const main=document.getElementById('main-content');
+  const t=STATE.tab;
+  if(t==='inicio')    main.innerHTML=renderHome();
+  else if(t==='calendario') main.innerHTML=renderCalendar();
+  else if(t==='campo')      main.innerHTML=renderCampo();
+  else if(t==='clima')      main.innerHTML=renderClima();
+  else if(t==='tools')      main.innerHTML=renderTools();
+  renderNav();
+  main.scrollTop=0;
+}
+
+/* ══════════════════════════════════════════════
+   ACCIONES GLOBALES
+══════════════════════════════════════════════ */
+window.goTab=t=>{STATE.tab=t;STATE.selDay=null;render();}
+window.setField=i=>{STATE.activeField=i;render();}
+window.selDay=d=>{STATE.selDay=STATE.selDay===d?null:d;render();}
+window.calPrev=()=>{STATE.calMonth=new Date(STATE.calMonth.getFullYear(),STATE.calMonth.getMonth()-1,1);STATE.selDay=null;render();}
+window.calNext=()=>{STATE.calMonth=new Date(STATE.calMonth.getFullYear(),STATE.calMonth.getMonth()+1,1);STATE.selDay=null;render();}
+window.toggleAct=(fi,ai)=>{
+  const f=STATE.fields[fi];if(!f)return;
+  f.activities[ai].completed=!f.activities[ai].completed;
+  render();
+}
+window.toggleForm=()=>{STATE.showForm=!STATE.showForm;render();}
+window.updateNF=(key,val)=>{STATE.nf[key]=val;}
+window.addField=()=>{
+  const nf=STATE.nf;
+  if(!nf.name.trim()||!nf.plantDate)return;
+  STATE.fields.push({
+    id:Date.now(),name:nf.name.trim(),plantDate:nf.plantDate,
+    beds:Math.max(1,parseInt(nf.beds)||2),plantsPerBed:Math.max(5,parseInt(nf.plantsPerBed)||30),
+    activities:genActs(nf.plantDate)
+  });
+  STATE.activeField=STATE.fields.length-1;
+  STATE.showForm=false;
+  STATE.nf={name:'',plantDate:'',beds:'3',plantsPerBed:'30'};
+  STATE.tab='inicio';
+  render();
+}
+window.setToolTab=t=>{STATE.toolTab=t;render();}
+window.setPlagaSel=i=>{STATE.plagaSel=i;render();}
+window.setEnfSel=i=>{STATE.enfSel=i;render();}
+window.updateHA=v=>{STATE.ha=v;render();}
+window.updateCostRow=(i,v)=>{STATE.costRows[i].val=v;}
+window.addCostRow=()=>{
+  const inp=document.getElementById('extra-cost');
+  if(!inp||!inp.value.trim())return;
+  STATE.costRows.push({id:Date.now(),label:inp.value.trim(),val:''});
+  render();
+}
+
+document.getElementById('btn-refresh').addEventListener('click',loadWeather);
+
+/* ══════════════════════════════════════════════
+   INICIO
+══════════════════════════════════════════════ */
+render();
+loadWeather();
+setInterval(loadWeather,10*60*1000);
+</script>
+</body>
+</html>
