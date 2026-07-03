@@ -15,7 +15,20 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--cream2);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{position:relative}
 #app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--cream);box-shadow:0 0 40px rgba(0,0,0,.10)}
+.login-screen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top left,#f7fdf8 0%,#e8f5eb 40%,#d7ecd8 100%);transition:opacity .25s ease,visibility .25s ease}
+.login-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.login-card{width:min(100%,420px);background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid rgba(27,67,50,.1);border-radius:24px;box-shadow:0 18px 60px rgba(27,67,50,.16);padding:24px 22px;text-align:center}
+.login-badge{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,var(--g1),var(--g3));display:grid;place-items:center;font-size:28px;margin:0 auto 14px;box-shadow:0 10px 24px rgba(27,67,50,.18)}
+.login-title{font-size:26px;font-weight:800;color:var(--g1);margin-bottom:8px}
+.login-subtitle{font-size:13px;line-height:1.6;color:var(--t2);margin-bottom:16px}
+.login-form{display:flex;flex-direction:column;gap:8px;text-align:left}
+.login-form .fg{margin-bottom:0}
+.login-form .btn{margin-top:8px}
+.login-message{margin-top:10px;font-size:12px;color:var(--t3);text-align:center;line-height:1.5}
+.login-message.login-error{color:#b91c1c;font-weight:600}
+.login-hint{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--g6);border:1px solid #bfe4c9;font-size:12px;color:var(--g2)}
 /* HEADER */
 header{background:var(--g1);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:50;box-shadow:0 3px 20px rgba(27,67,50,.35);flex-shrink:0}
 header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--g4),var(--g3),var(--g4));opacity:.5}
@@ -144,6 +157,15 @@ input[type=number]::-webkit-inner-spin-button{opacity:1}
 .pill{padding:4px 11px;border-radius:99px;font-size:11px;font-weight:600;border:1.5px solid;cursor:pointer;flex-shrink:0;white-space:nowrap}
 .ctl-item{display:flex;gap:7px;padding:6px 10px;border-radius:8px;margin-bottom:5px;border:1px solid}
 .ctl-bullet{font-weight:700;flex-shrink:0}
+/* MOVE MODAL */
+.move-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,22,15,0.35);z-index:200;visibility:hidden;opacity:0;transition:opacity .18s,visibility .18s}
+.move-modal.on{visibility:visible;opacity:1}
+.move-card{width:320px;background:#fff;border-radius:12px;padding:14px;border:1px solid var(--cream3);box-shadow:0 18px 48px rgba(11,22,15,.25)}
+.move-card h3{margin:0 0 8px 0;font-size:16px;color:var(--t1)}
+.move-row{display:flex;gap:8px;align-items:center}
+.move-row input[type=date]{flex:1;padding:8px;border:1.5px solid var(--cream3);border-radius:8px}
+.move-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.move-actions .btn{padding:8px 10px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -163,11 +185,61 @@ input[type=number]::-webkit-inner-spin-button{opacity:1}
   <nav id="nav-bar"></nav>
 </div>
 
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-badge">🌱</div>
+    <h1 class="login-title">Bienvenido a AgroCampo</h1>
+    <p class="login-subtitle">Inicia sesión para entrar al panel de ejemplo. Tus datos solo se validan aquí, no se guardan.</p>
+    <form id="login-form" class="login-form" onsubmit="handleLogin(event)">
+      <div class="fg">
+        <label for="login-email">Correo</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+      </div>
+      <div class="fg">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn-p" type="submit">Entrar al panel</button>
+      <p id="login-message" class="login-message">Ingresa cualquier correo y contraseña para continuar.</p>
+    </form>
+  </div>
+</div>
+
+  <!-- Move activity modal -->
+  <div id="move-modal" class="move-modal" role="dialog" aria-modal="true">
+    <div class="move-card">
+      <h3>Mover actividad</h3>
+      <div style="font-size:13px;color:var(--t3);margin-bottom:8px">Seleccione la nueva fecha para esta actividad</div>
+      <div class="move-row">
+        <input id="move-date" type="date" aria-label="Nueva fecha">
+      </div>
+      <div id="move-error" style="margin-top:8px;font-size:13px;color:#b91c1c;display:none"></div>
+      <div class="move-actions">
+        <button class="btn btn-o btn-sm" onclick="hideMoveModal()">Cancelar</button>
+        <button class="btn btn-p btn-sm" onclick="submitMoveModal()">Mover</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm move modal -->
+  <div id="move-confirm-modal" class="move-modal" role="dialog" aria-modal="true">
+    <div class="move-card">
+      <h3>Confirmar movimiento</h3>
+      <div id="confirm-body" style="font-size:13px;color:var(--t3);margin:8px 0">Se van a ajustar actividades posteriores.</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button class="btn btn-o btn-sm" onclick="cancelConfirm()">Cancelar</button>
+        <button class="btn btn-p btn-sm" onclick="confirmMove()">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 /* ══════════════════════════════════════════════
    ESTADO GLOBAL
 ══════════════════════════════════════════════ */
 const STATE = {
+  loggedIn: false,
+  loginError: '',
   tab: 'inicio',
   toolTab: 'fertilizacion',
   plagaSel: 0,
@@ -506,7 +578,12 @@ function renderHome(){
       <span style="font-size:11px;color:var(--t2);flex:1">${v.label}</span>
       <span style="font-size:10px;color:var(--t4);font-weight:700">${d}/${t}</span>
     </div>`;
-  }).join('');
+  }).join('') + `
+    <div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--cream2)">
+      <div style="width:10px;height:10px;border-radius:50%;background:#b5838d;flex-shrink:0"></div>
+      <span style="font-size:11px;color:var(--t2);flex:1"> Enfermedades</span>
+      <span style="font-size:10px;color:var(--t4);font-weight:700">0/${ENFERMEDADES.length}</span>
+    </div>`;
 
   return `
   <div style="background:linear-gradient(180deg,#d8f3dc 0%,#f0faf4 100%);padding-top:14px">
@@ -551,12 +628,7 @@ function renderHome(){
     ${nextCard}
     ${advCard}
     <p class="lbl" style="margin-bottom:9px">Accesos rápidos</p>
-    <div class="qg">
-      <button class="qb" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8" onclick="goTab('calendario')"><span style="font-size:20px">📅</span><span>Ver calendario</span></button>
-      <button class="qb" style="background:#f0fdf6;border-color:#86efac;color:var(--g1)" onclick="goTab('clima')"><span style="font-size:20px">🌤️</span><span>Clima en vivo</span></button>
-      <button class="qb" style="background:#f0fdf4;border-color:#86efac;color:var(--g2)" onclick="goTab('campo')"><span style="font-size:20px">🌱</span><span>Nueva parcela</span></button>
-      <button class="qb" style="background:#fafafa;border-color:#e2e8f0;color:#475569" onclick="goTab('tools')"><span style="font-size:20px">🔧</span><span>Herramientas</span></button>
-    </div>
+    <!-- Accesos rápidos retirados: accesos duplicados por la barra inferior -->
     <div class="card">
       <p style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:12px">🗺️ Leyenda del calendario</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">${legendItems}</div>
@@ -612,10 +684,20 @@ function renderCalendar(){
             <p class="ai-d">${act.desc}</p>
             <span class="bdg" style="background:${AT[act.type]?.bg};color:${AT[act.type]?.text};margin-top:6px;display:inline-block">${AT[act.type]?.label}</span>
           </div>
-          <button class="chk${done?' done':''}" onclick="toggleAct(${STATE.activeField},${idx})">${done?'✓':''}</button>
+          <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;margin-left:8px">
+            <button class="chk${done?' done':''}" onclick="toggleAct(${STATE.activeField},${idx})">${done?'✓':''}</button>
+            <button class="btn btn-o btn-sm" style="padding:6px 8px;font-size:12px;border-radius:9px" onclick="moveActivity(${STATE.activeField},${idx})">Mover</button>
+          </div>
         </div>`;
       }).join('');
-    detail=`<div class="card"><p style="font-size:14px;font-weight:700;color:var(--t1);margin-bottom:13px">${dayName}, ${STATE.selDay} de ${MONTHS[cm.getMonth()]} ${cm.getFullYear()}</p>${actItems}</div>`;
+    detail=`<div class="card">
+        <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px">
+          <button class="btn btn-o btn-sm" onclick="selDay(null)" style="padding:6px 8px;font-size:12px;border-radius:9px;line-height:1">← Volver</button>
+          <p style="font-size:14px;font-weight:700;color:var(--t1);margin:0">${dayName}, ${STATE.selDay} de ${MONTHS[cm.getMonth()]} ${cm.getFullYear()}</p>
+          <div style="width:64px"></div>
+        </div>
+        ${actItems}
+      </div>`;
   } else {
     const sortedDays=Object.keys(actMap).sort((a,b)=>+a-+b);
     const monthList=sortedDays.length===0
@@ -696,7 +778,10 @@ function renderCampo(){
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
         <div>
           <p style="font-size:17px;font-weight:700;color:var(--g1)">${f.name}</p>
-          <p style="font-size:12px;color:var(--t3);margin-top:2px">Trasplante: ${fdate(f.plantDate)}</p>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+            <p style="font-size:12px;color:var(--t3);margin:0">Trasplante: ${fdate(f.plantDate)}</p>
+            <button class="btn btn-o btn-sm" onclick="editPlantDate(${STATE.activeField})" style="padding:6px 8px;font-size:12px;border-radius:9px">Editar</button>
+          </div>
         </div>
         <span class="bdg" style="background:var(--g5);color:var(--g1);border:1px solid #95d5b2">🍓 Fresa</span>
       </div>
@@ -908,10 +993,19 @@ function renderTools(){
     content=`
     <div class="tb">
       <div class="tb-hd"><div class="tb-ic" style="background:#d8f3dc;border:1px solid #95d5b2">📆</div><div><p class="tb-t">Cronograma Agrícola Anual</p><p class="tb-s">Etapas del cultivo de fresa en Manchay</p></div></div>
-      ${cron.map(c=>`<div style="display:flex;gap:11px;padding:12px 13px;background:var(--cream2);border-radius:12px;margin-bottom:9px;border:1px solid var(--cream3)">
-        <span style="font-size:24px;flex-shrink:0;margin-top:2px">${c.e}</span>
-        <div><p style="font-size:11px;font-weight:700;color:var(--g2);text-transform:uppercase;letter-spacing:.06em">${c.p}</p><p style="font-size:13px;font-weight:700;color:var(--t1);margin-top:2px">${c.f}</p><p style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.55">${c.d}</p></div>
-      </div>`).join('')}
+      ${cron.map(c=>{
+        const norm = s=> (s||'').toString().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+        const isPrep = norm(c.f).includes('preparaci') || norm(c.p).includes('preparaci');
+        return `<div style="display:flex;gap:11px;padding:12px 13px;background:var(--cream2);border-radius:12px;margin-bottom:9px;border:1px solid var(--cream3);align-items:flex-start">
+          <span style="font-size:24px;flex-shrink:0;margin-top:2px">${c.e}</span>
+          <div style="flex:1">
+            <p style="font-size:11px;font-weight:700;color:var(--g2);text-transform:uppercase;letter-spacing:.06em">${c.p}</p>
+            <p style="font-size:13px;font-weight:700;color:var(--t1);margin-top:2px">${c.f}</p>
+            <p style="font-size:12px;color:var(--t2);margin-top:4px;line-height:1.55">${c.d}${isPrep?'<br><strong>pH recomendado:</strong> 5.5 - 6.5':''}</p>
+          </div>
+          ${isPrep?`<div style="width:120px;flex-shrink:0;margin-left:6px;border-radius:10px;overflow:hidden;border:1px solid var(--cream3);background:linear-gradient(180deg,#f7fff7,#f0faf4);padding:6px">${farmSVG()}</div>`:`<div style="width:0;flex-shrink:0"></div>`}
+        </div>`
+      }).join('')}
     </div>
     <div class="tb">
       <div class="tb-hd"><div class="tb-ic" style="background:#dbeafe;border:1px solid #93c5fd">🌱</div><div><p class="tb-t">Etapas de desarrollo de la fresa</p><p class="tb-s">Desde trasplante hasta fructificación</p></div></div>
@@ -1017,9 +1111,41 @@ function renderTools(){
 }
 
 /* ══════════════════════════════════════════════
+   LOGIN
+══════════════════════════════════════════════ */
+function renderLogin(){
+  const screen=document.getElementById('login-screen');
+  const msg=document.getElementById('login-message');
+  if(!screen||!msg)return;
+  screen.classList.toggle('hidden', STATE.loggedIn);
+  msg.textContent = STATE.loginError || 'Ingresa cualquier correo y contraseña para continuar.';
+  msg.className = STATE.loginError ? 'login-message login-error' : 'login-message';
+}
+
+window.handleLogin=e=>{
+  e.preventDefault();
+  const email=(document.getElementById('login-email')?.value || '').trim();
+  const password=document.getElementById('login-password')?.value || '';
+  if(email && password){
+    STATE.loggedIn=true;
+    STATE.loginError='';
+    renderLogin();
+    render();
+    loadWeather();
+  }else{
+    STATE.loginError='Completa ambos campos para entrar.';
+    renderLogin();
+  }
+};
+
+/* ══════════════════════════════════════════════
    RENDER PRINCIPAL
 ══════════════════════════════════════════════ */
 function render(){
+  if(!STATE.loggedIn){
+    renderLogin();
+    return;
+  }
   const main=document.getElementById('main-content');
   const t=STATE.tab;
   if(t==='inicio')    main.innerHTML=renderHome();
@@ -1072,13 +1198,110 @@ window.addCostRow=()=>{
   render();
 }
 
+window.editPlantDate=(fieldIndex)=>{
+  const f=STATE.fields[fieldIndex];
+  if(!f)return;
+  const cur=f.plantDate;
+  const input=prompt('Nueva fecha de trasplante (YYYY-MM-DD)', cur);
+  if(!input) return;
+  const nd=new Date(input+'T12:00:00');
+  if(isNaN(nd)) return alert('Fecha inválida');
+  f.plantDate=input;
+  f.activities=genActs(f.plantDate);
+  render();
+}
+
+window.MOVE_STATE={fieldIndex:null,actIndex:null};
+window.moveActivity=(fieldIndex,actIndex)=>{
+  const f=STATE.fields[fieldIndex];
+  if(!f||!f.activities||!f.activities[actIndex])return;
+  window.MOVE_STATE.fieldIndex=fieldIndex;
+  window.MOVE_STATE.actIndex=actIndex;
+  const act=f.activities[actIndex];
+  const inp=document.getElementById('move-date');
+  if(inp) inp.value=act.date;
+  document.getElementById('move-modal').classList.add('on');
+  // focus input
+  setTimeout(()=>{if(inp)inp.focus()},120);
+}
+
+function hideMoveModal(){
+  const m=document.getElementById('move-modal'); if(m) m.classList.remove('on');
+  window.MOVE_STATE={fieldIndex:null,actIndex:null};
+}
+
+function submitMoveModal(){
+  const m=document.getElementById('move-modal');
+  const inp=document.getElementById('move-date');
+  const err=document.getElementById('move-error');
+  if(!inp||!inp.value) return alert('Selecciona una fecha válida');
+  const {fieldIndex,actIndex}=window.MOVE_STATE;
+  if(fieldIndex==null||actIndex==null) return hideMoveModal();
+  const f=STATE.fields[fieldIndex];
+  const act=f.activities[actIndex];
+  const old=new Date(act.date+'T12:00:00');
+  const nd=new Date(inp.value+'T12:00:00');
+  if(isNaN(nd)) return alert('Fecha inválida');
+  // Validate not before planting date
+  const plant=new Date((f.plantDate||'1970-01-01')+'T12:00:00');
+  if(nd <= plant){
+    if(err){err.style.display='block'; err.textContent = `La nueva fecha debe ser posterior al trasplante (${f.plantDate}).`}
+    return;
+  }
+  if(err){err.style.display='none'; err.textContent='';}
+  const delta=Math.round((nd-old)/(24*3600*1000));
+  // If there are subsequent activities, ask for confirmation before shifting multiple items
+  const affected = Math.max(0, f.activities.length - (actIndex + 1));
+  if(delta!==0 && affected>0){
+    // prepare confirm body
+    const newDateStr = nd.toISOString().split('T')[0];
+    const lastIdx = f.activities.length -1;
+    const lastOld = new Date(f.activities[lastIdx].date+'T12:00:00');
+    const lastNew = new Date(lastOld); lastNew.setDate(lastNew.getDate()+delta);
+    const body = `Se moverá la actividad seleccionada a <strong>${newDateStr}</strong> y además se ajustarán ${affected} actividad(es) posteriores. Última actividad pasará de <strong>${lastOld.toISOString().split('T')[0]}</strong> a <strong>${lastNew.toISOString().split('T')[0]}</strong>. ¿Confirmar?`;
+    document.getElementById('confirm-body').innerHTML = body;
+    // save proposed change
+    window.MOVE_STATE.proposedDelta = delta;
+    window.MOVE_STATE.proposedNewDate = newDateStr;
+    document.getElementById('move-confirm-modal').classList.add('on');
+    return;
+  }
+  // apply immediately when no affected activities or delta == 0
+  for(let i=actIndex;i<f.activities.length;i++){
+    const d=new Date(f.activities[i].date+'T12:00:00');
+    d.setDate(d.getDate()+delta);
+    f.activities[i].date=d.toISOString().split('T')[0];
+  }
+  hideMoveModal();
+  render();
+}
+
+function cancelConfirm(){
+  document.getElementById('move-confirm-modal').classList.remove('on');
+  // keep the move modal open for edits
+}
+
+function confirmMove(){
+  const {fieldIndex,actIndex,proposedDelta} = window.MOVE_STATE;
+  if(fieldIndex==null||actIndex==null) return cancelConfirm();
+  const f=STATE.fields[fieldIndex];
+  const delta = proposedDelta||0;
+  for(let i=actIndex;i<f.activities.length;i++){
+    const d=new Date(f.activities[i].date+'T12:00:00');
+    d.setDate(d.getDate()+delta);
+    f.activities[i].date=d.toISOString().split('T')[0];
+  }
+  document.getElementById('move-confirm-modal').classList.remove('on');
+  hideMoveModal();
+  render();
+}
+
 document.getElementById('btn-refresh').addEventListener('click',loadWeather);
 
 /* ══════════════════════════════════════════════
    INICIO
 ══════════════════════════════════════════════ */
-render();
-loadWeather();
+renderLogin();
 setInterval(loadWeather,10*60*1000);
 </script>
 </body>
